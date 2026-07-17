@@ -1,0 +1,126 @@
+[gd_scene format=4 uid="uid://cvkl160ssfctm"]
+
+[ext_resource type="Material" uid="uid://cmbcfxlkxxnwq" path="res://addons/TileMapDual/ghost_material.tres" id="1_ctomw"]
+[ext_resource type="Texture2D" uid="uid://l0sq6t8h0h22" path="res://assets/tile.png" id="2_60sln"]
+[ext_resource type="Script" uid="uid://cjk8nronimk5r" path="res://addons/TileMapDual/tile_map_dual.gd" id="3_i2w0o"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wqntm"]
+texture = ExtResource("2_60sln")
+texture_region_size = Vector2i(32, 32)
+0:3/0 = 0
+0:3/0/terrain_set = 0
+0:3/0/terrain = 0
+0:3/0/terrains_peering_bit/bottom_right_corner = 0
+0:3/0/terrains_peering_bit/bottom_left_corner = 0
+0:3/0/terrains_peering_bit/top_left_corner = 0
+0:3/0/terrains_peering_bit/top_right_corner = 0
+3:3/0 = 0
+3:3/0/terrain_set = 0
+3:3/0/terrains_peering_bit/bottom_right_corner = 0
+3:3/0/terrains_peering_bit/bottom_left_corner = 0
+3:3/0/terrains_peering_bit/top_left_corner = 1
+3:3/0/terrains_peering_bit/top_right_corner = 0
+0:2/0 = 0
+0:2/0/terrain_set = 0
+0:2/0/terrains_peering_bit/bottom_right_corner = 0
+0:2/0/terrains_peering_bit/bottom_left_corner = 0
+0:2/0/terrains_peering_bit/top_left_corner = 0
+0:2/0/terrains_peering_bit/top_right_corner = 1
+1:2/0 = 0
+1:2/0/terrain_set = 0
+1:2/0/terrains_peering_bit/bottom_right_corner = 0
+1:2/0/terrains_peering_bit/bottom_left_corner = 0
+1:2/0/terrains_peering_bit/top_left_corner = 1
+1:2/0/terrains_peering_bit/top_right_corner = 1
+0:0/0 = 0
+0:0/0/terrain_set = 0
+0:0/0/terrains_peering_bit/bottom_right_corner = 0
+0:0/0/terrains_peering_bit/bottom_left_corner = 1
+0:0/0/terrains_peering_bit/top_left_corner = 0
+0:0/0/terrains_peering_bit/top_right_corner = 0
+3:2/0 = 0
+3:2/0/terrain_set = 0
+3:2/0/terrains_peering_bit/bottom_right_corner = 0
+3:2/0/terrains_peering_bit/bottom_left_corner = 1
+3:2/0/terrains_peering_bit/top_left_corner = 1
+3:2/0/terrains_peering_bit/top_right_corner = 0
+2:3/0 = 0
+2:3/0/terrain_set = 0
+2:3/0/terrains_peering_bit/bottom_right_corner = 0
+2:3/0/terrains_peering_bit/bottom_left_corner = 1
+2:3/0/terrains_peering_bit/top_left_corner = 0
+2:3/0/terrains_peering_bit/top_right_corner = 1
+3:1/0 = 0
+3:1/0/terrain_set = 0
+3:1/0/terrains_peering_bit/bottom_right_corner = 0
+3:1/0/terrains_peering_bit/bottom_left_corner = 1
+3:1/0/terrains_peering_bit/top_left_corner = 1
+3:1/0/terrains_peering_bit/top_right_corner = 1
+1:3/0 = 0
+1:3/0/terrain_set = 0
+1:3/0/terrains_peering_bit/bottom_right_corner = 1
+1:3/0/terrains_peering_bit/bottom_left_corner = 0
+1:3/0/terrains_peering_bit/top_left_corner = 0
+1:3/0/terrains_peering_bit/top_right_corner = 0
+0:1/0 = 0
+0:1/0/terrain_set = 0
+0:1/0/terrains_peering_bit/bottom_right_corner = 1
+0:1/0/terrains_peering_bit/bottom_left_corner = 0
+0:1/0/terrains_peering_bit/top_left_corner = 1
+0:1/0/terrains_peering_bit/top_right_corner = 0
+1:0/0 = 0
+1:0/0/terrain_set = 0
+1:0/0/terrains_peering_bit/bottom_right_corner = 1
+1:0/0/terrains_peering_bit/bottom_left_corner = 0
+1:0/0/terrains_peering_bit/top_left_corner = 0
+1:0/0/terrains_peering_bit/top_right_corner = 1
+2:2/0 = 0
+2:2/0/terrain_set = 0
+2:2/0/terrains_peering_bit/bottom_right_corner = 1
+2:2/0/terrains_peering_bit/bottom_left_corner = 0
+2:2/0/terrains_peering_bit/top_left_corner = 1
+2:2/0/terrains_peering_bit/top_right_corner = 1
+3:0/0 = 0
+3:0/0/terrain_set = 0
+3:0/0/terrains_peering_bit/bottom_right_corner = 1
+3:0/0/terrains_peering_bit/bottom_left_corner = 1
+3:0/0/terrains_peering_bit/top_left_corner = 0
+3:0/0/terrains_peering_bit/top_right_corner = 0
+2:0/0 = 0
+2:0/0/terrain_set = 0
+2:0/0/terrains_peering_bit/bottom_right_corner = 1
+2:0/0/terrains_peering_bit/bottom_left_corner = 1
+2:0/0/terrains_peering_bit/top_left_corner = 1
+2:0/0/terrains_peering_bit/top_right_corner = 0
+1:1/0 = 0
+1:1/0/terrain_set = 0
+1:1/0/terrains_peering_bit/bottom_right_corner = 1
+1:1/0/terrains_peering_bit/bottom_left_corner = 1
+1:1/0/terrains_peering_bit/top_left_corner = 0
+1:1/0/terrains_peering_bit/top_right_corner = 1
+2:1/0 = 0
+2:1/0/terrain_set = 0
+2:1/0/terrain = 1
+2:1/0/terrains_peering_bit/bottom_right_corner = 1
+2:1/0/terrains_peering_bit/bottom_left_corner = 1
+2:1/0/terrains_peering_bit/top_left_corner = 1
+2:1/0/terrains_peering_bit/top_right_corner = 1
+
+[sub_resource type="TileSet" id="TileSet_re2nl"]
+tile_size = Vector2i(32, 32)
+terrain_set_0/mode = 1
+terrain_set_0/terrain_0/name = "<any>"
+terrain_set_0/terrain_0/color = Color(0.93333334, 0.50980395, 0.93333334, 1)
+terrain_set_0/terrain_1/name = "FG -tile.png"
+terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
+sources/0 = SubResource("TileSetAtlasSource_wqntm")
+
+[node name="Node2D" type="Node2D" unique_id=1397856986]
+
+[node name="TileMapDual" type="TileMapLayer" parent="." unique_id=2027453320]
+material = ExtResource("1_ctomw")
+tile_map_data = PackedByteArray("AAD/////AAACAAEAAAAAAP//AAACAAEAAAABAP//AAACAAEAAAABAAAAAAACAAEAAAACAAAAAAACAAEAAAACAAEAAAACAAEAAAABAAEAAAACAAEAAAAAAAEAAAACAAEAAAAAAAAAAAACAAEAAAD//wAAAAACAAEAAAD+/wEAAAACAAEAAAD+/wAAAAACAAEAAAD///7/AAACAAEAAAAAAP7/AAACAAEAAAABAP7/AAACAAEAAAACAP//AAACAAEAAAADAP//AAACAAEAAAADAAAAAAACAAEAAAADAAEAAAACAAEAAAD//wEAAAACAAEAAAD+////AAACAAEAAAAAAP3/AAACAAEAAAABAP3/AAACAAEAAAACAP3/AAACAAEAAAACAP7/AAACAAEAAAD///3/AAACAAEAAAD+//3/AAACAAEAAAD+//7/AAACAAEAAAD9////AAACAAEAAAD9/wAAAAACAAEAAAADAP7/AAACAAEAAAD8//z/AAACAAEAAAD8//3/AAACAAEAAAD8//7/AAACAAEAAAD8////AAACAAEAAAD8/wAAAAACAAEAAAD9/wEAAAACAAEAAAD9/wIAAAACAAEAAAD+/wIAAAACAAEAAAD+/wMAAAACAAEAAAD//wMAAAACAAEAAAAAAAMAAAACAAEAAAAAAAQAAAACAAEAAAABAAQAAAACAAEAAAACAAQAAAACAAEAAAADAAQAAAACAAEAAAAEAAQAAAACAAEAAAAFAAQAAAACAAEAAAAFAAMAAAACAAEAAAAGAAMAAAACAAEAAAAHAAMAAAACAAEAAAAIAAIAAAACAAEAAAAIAAEAAAACAAEAAAAIAAAAAAACAAEAAAAIAP//AAACAAEAAAAHAP//AAACAAEAAAAGAP//AAACAAEAAAAFAP//AAACAAEAAAAEAP7/AAACAAEAAAD9//3/AAACAAEAAAD9//z/AAACAAEAAAD+//z/AAACAAEAAAD///v/AAACAAEAAAAAAPv/AAACAAEAAAABAPv/AAACAAEAAAACAPv/AAACAAEAAAADAPv/AAACAAEAAAACAPz/AAACAAEAAAD9//7/AAACAAEAAAD///z/AAACAAEAAAAAAPz/AAACAAEAAAD+//n/AAACAAEAAAD///n/AAACAAEAAAD///j/AAACAAEAAAAAAPj/AAACAAEAAAABAPj/AAACAAEAAAACAPj/AAACAAEAAAADAPj/AAACAAEAAAAEAPj/AAACAAEAAAAEAPf/AAACAAEAAAAFAPf/AAACAAEAAAAGAPf/AAACAAEAAAAGAPj/AAACAAEAAAAHAPj/AAACAAEAAAAIAPj/AAACAAEAAAAJAPj/AAACAAEAAAAKAPj/AAACAAEAAAALAPj/AAACAAEAAAALAPn/AAACAAEAAAAMAPn/AAACAAEAAAAMAPr/AAACAAEAAAANAPr/AAACAAEAAAANAPv/AAACAAEAAAAOAPv/AAACAAEAAAAOAPz/AAACAAEAAAAOAP3/AAACAAEAAAAOAP7/AAACAAEAAAAOAP//AAACAAEAAAAOAAAAAAACAAEAAAANAAAAAAACAAEAAAANAAEAAAACAAEAAAAMAAEAAAACAAEAAAAMAAAAAAACAAEAAAALAAAAAAACAAEAAAALAP//AAACAAEAAAAKAP7/AAACAAEAAAAKAP3/AAACAAEAAAAJAP3/AAACAAEAAAAMAP3/AAACAAEAAAAGAP3/AAAAAAMAAAAHAP3/AAAAAAMAAAAIAP3/AAAAAAMAAAAHAPz/AAAAAAMAAAAGAPz/AAAAAAMAAAAGAPv/AAAAAAMAAAAHAPv/AAAAAAMAAAAHAPr/AAAAAAMAAAAIAPr/AAAAAAMAAAAIAPv/AAAAAAMAAAAJAPv/AAAAAAMAAAAKAPv/AAAAAAMAAAALAPv/AAAAAAMAAAALAPz/AAAAAAMAAAAJAPr/AAAAAAMAAAAGAPr/AAAAAAMAAAAFAPr/AAAAAAMAAAAFAPv/AAAAAAMAAAAFAPz/AAAAAAMAAAAEAP3/AAAAAAMAAAAEAPn/AAAAAAMAAAADAPn/AAAAAAMAAAADAPr/AAAAAAMAAAACAPr/AAAAAAMAAAABAPr/AAAAAAMAAAAMAP7/AAAAAAMAAAAMAP//AAAAAAMAAAANAP//AAAAAAMAAAAJAP//AAACAAEAAAAKAP//AAAAAAMAAAAKAAAAAAAAAAMAAAAJAAAAAAACAAEAAAAJAAEAAAACAAEAAAAKAAEAAAAAAAMAAAAKAAIAAAAAAAMAAAALAAIAAAAAAAMAAAALAAMAAAAAAAMAAAALAAQAAAAAAAMAAAAKAAQAAAAAAAMAAAAJAAQAAAAAAAMAAAAKAAMAAAAAAAMAAAAMAAMAAAAAAAMAAAAMAAIAAAAAAAMAAAANAAIAAAAAAAMAAAANAAMAAAAAAAMAAAANAAUAAAAAAAMAAAANAAQAAAAAAAMAAAAMAAQAAAAAAAMAAAAOAAQAAAAAAAMAAAAOAAMAAAAAAAMAAAAOAAIAAAAAAAMAAAAPAAIAAAAAAAMAAAACAAIAAAAAAAMAAAADAAIAAAAAAAMAAAAEAAIAAAAAAAMAAAAEAAEAAAAAAAMAAAAFAAEAAAACAAEAAAAGAAEAAAACAAEAAAAHAAUAAAAAAAMAAAAIAAUAAAAAAAMAAAAJAAUAAAAAAAMAAAAKAAUAAAAAAAMAAAALAAUAAAAAAAMAAAAMAAUAAAAAAAMAAAAGAAUAAAAAAAMAAAAFAAUAAAAAAAMAAAAEAAUAAAAAAAMAAAADAAUAAAAAAAMAAAADAAYAAAAAAAMAAAACAAYAAAAAAAMAAAABAAYAAAAAAAMAAAAAAAYAAAAAAAMAAAAJAAIAAAACAAEAAAAhAP//AAACAAEAAAAiAP//AAACAAEAAAAiAP7/AAACAAEAAAAhAP7/AAACAAEAAAAAAAIAAAACAAEAAAA=")
+tile_set = SubResource("TileSet_re2nl")
+script = ExtResource("3_i2w0o")
+godot_4_3_compatibility = false
+metadata/_custom_type_script = "uid://cjk8nronimk5r"

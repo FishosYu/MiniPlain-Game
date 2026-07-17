@@ -23,6 +23,10 @@ window/size/window_width_override=1360
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/TileMapDual/plugin.cfg")
+
 [input]
 
 left_click={
