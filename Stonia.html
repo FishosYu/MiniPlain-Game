@@ -573,12 +573,51 @@
       background: #dccaa2;
       border: 3px solid var(--pixel-dark);
       box-shadow: inset 0 0 0 3px rgba(255,255,255,.22), 4px 4px 0 #a98f60;
+      position: relative;
+    }
+    body.endless-mode #grid-wrap {
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    body.endless-mode #grid-wrap.is-panning { cursor: grabbing; }
+    body.endless-mode #grid-wrap.is-panning .cell {
+      transition: none;
+    }
+    body.endless-mode #grid-wrap.is-panning .cell.breakable:hover {
+      transform: none;
+      filter: none;
+    }
+    .map-center-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 42px;
+      height: 42px;
+      min-width: 0;
+      padding: 0;
+      border-radius: 50%;
+      border: 3px solid var(--pixel-dark);
+      background: #fff4d8;
+      color: #8e3528;
+      box-shadow: 4px 4px 0 #8e3528;
+      font-size: 1rem;
+      line-height: 1;
+      z-index: 20;
+    }
+    .map-center-btn:hover {
+      background: #ffe4ba;
+      transform: translate(1px, 1px);
+      box-shadow: 3px 3px 0 #8e3528;
     }
     #grid {
       display: grid;
       grid-template-columns: repeat(11, 40px);
       gap: 0;
       user-select: none;
+    }
+    body.endless-mode #grid {
+      grid-template-columns: repeat(15, 40px);
     }
     .mobile-controls {
       display: none;
@@ -660,6 +699,10 @@
       width: min(100%, 462px);
       grid-template-columns: repeat(11, minmax(24px, 1fr));
       gap: 0;
+    }
+    body.mobile-controls-enabled.endless-mode #grid {
+      width: min(100%, 630px);
+      grid-template-columns: repeat(15, minmax(20px, 1fr));
     }
     body.mobile-controls-enabled .cell {
       width: auto;
@@ -793,6 +836,40 @@
       max-height: 280px;
       overflow-y: auto;
       padding: 4px;
+    }
+    .inventory-tools {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 0 0 8px;
+    }
+    body:not(.endless-mode) .inventory-tools { display: none; }
+    .inventory-tools input {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid var(--pixel-dark);
+      background: #fffef9;
+      color: var(--text);
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      box-shadow: 2px 2px 0 #d8c896;
+    }
+    .inventory-tools button {
+      min-width: 78px;
+      padding: 7px 8px;
+      font-size: 0.74rem;
+    }
+    body.endless-mode #inventory:not(.inventory-collapsed) {
+      max-height: none;
+    }
+    .inv-grid.inventory-collapsed {
+      max-height: 160px;
+      overflow-y: hidden;
+    }
+    body.mobile-controls-enabled .inv-grid.inventory-collapsed {
+      max-height: 160px;
+      overflow-y: hidden;
     }
     .inv-cell {
       display: flex;
@@ -1202,6 +1279,36 @@
     .modal.new-game-modal p {
       color: #5a5548;
     }
+    .mode-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mode-choice-card {
+      min-height: 122px;
+      padding: 12px;
+      text-align: left;
+      border: 3px solid var(--pixel-dark);
+      background: var(--pixel-paper);
+      color: var(--text);
+      box-shadow: 4px 4px 0 #c69a52;
+    }
+    .mode-choice-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #8e3528;
+      font-size: 0.95rem;
+    }
+    .mode-choice-card span {
+      display: block;
+      color: #5a5548;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    @media (max-width: 620px) {
+      .mode-choice-grid { grid-template-columns: 1fr; }
+    }
     .dev-tools {
       position: fixed;
       left: 12px;
@@ -1319,6 +1426,7 @@
       </h1>
       <div class="game-top-actions">
         <button class="pixel-btn" type="button" id="btn-new-game" data-i18n="game.newGame">New Game</button>
+        <button class="pixel-btn secondary screen-hidden" type="button" id="btn-save-endless">保存进度</button>
         <button class="pixel-btn muted bgm-btn" type="button" id="btn-bgm-toggle" aria-label="Toggle music" title="Toggle music"><span class="music-pixel-icon" aria-hidden="true"></span><span>BGM</span></button>
         <button class="pixel-btn secondary" type="button" id="btn-game-codex" data-i18n="common.codex">Codex</button>
         <button class="pixel-btn muted" type="button" id="btn-game-menu" data-i18n="common.mainMenu">Menu</button>
@@ -1346,7 +1454,10 @@
     <div class="panel">
       <div class="orientation-tip" id="orientation-tip" data-i18n="game.orientationTip">Portrait mode is recommended.</div>
       <div class="stats" id="stats"></div>
-      <div id="grid-wrap"><div id="grid"></div></div>
+      <div id="grid-wrap">
+        <div id="grid"></div>
+        <button class="map-center-btn screen-hidden" type="button" id="btn-center-map" title="回到玩家位置" aria-label="回到玩家位置">◎</button>
+      </div>
       <div class="log" id="log"></div>
       <div class="mobile-controls" id="mobile-controls" aria-label="Move controls" data-i18n-aria-label="game.mobileControlsAria">
         <div class="mobile-controls-title" data-i18n="game.mobileControls">Move</div>
@@ -1362,6 +1473,10 @@
     </div>
     <div class="panel">
       <div class="panel-title"><strong data-i18n="game.inventory">Inventory</strong> <span id="inv-cap"></span></div>
+      <div class="inventory-tools" id="inventory-tools">
+        <button class="pixel-btn muted" type="button" id="btn-inventory-toggle">折叠</button>
+        <input type="search" id="inventory-search" placeholder="搜索背包物品">
+      </div>
       <div class="inv-grid" id="inventory"></div>
       <div id="chest-panel" class="hidden">
         <div class="chest-title"><strong data-i18n="game.chest">Chest</strong> <span id="chest-cap"></span></div>
@@ -1440,9 +1555,41 @@
 
   const SIZE = 11;
   const CENTER = 5;
+  const ENDLESS_VIEW_WIDTH = 15;
+  const ENDLESS_VIEW_HEIGHT = 11;
+  const ENDLESS_VIEW_HALF_X = Math.floor(ENDLESS_VIEW_WIDTH / 2);
+  const ENDLESS_VIEW_HALF_Y = Math.floor(ENDLESS_VIEW_HEIGHT / 2);
+  const ENDLESS_PRELOAD_RADIUS = 10;
+  const CELL_SIZE = 40;
   const STAMINA_MAX = 30;
   const INV_MAX = 30;
   const CHEST_MAX = 30;
+  const UNLIMITED_CAP_LABEL = '∞';
+  const ENDLESS_SAVE_KEY = 'stonia.endlessSave.v1';
+  const ENDLESS_SAVE_VERSION = 1;
+  const SFX = {
+    buttonClick: './assets/audio/sfx/button_click.ogg',
+    bookOpen: './assets/audio/sfx/book_open.ogg',
+    chopTree: './assets/audio/sfx/chop_tree.ogg',
+    build: './assets/audio/sfx/build.ogg',
+    blacksmithHit: './assets/audio/sfx/blacksmith_hit.ogg',
+    waterFlow: './assets/audio/sfx/water_flow.ogg',
+    magicPianoChord: './assets/audio/sfx/magic_piano_chord.ogg',
+    chickenCluck: './assets/audio/sfx/chicken_cluck.ogg',
+    cowMoo: './assets/audio/sfx/cow_moo.ogg',
+    puppyBark: './assets/audio/sfx/puppy_bark.ogg',
+  };
+  const SFX_VOLUME = {
+    buttonClick: 0.42,
+    waterFlow: 0.55,
+    magicPianoChord: 0.72,
+  };
+  const sfxCache = Object.fromEntries(Object.entries(SFX).map(([key, src]) => {
+    const audio = new Audio(src);
+    audio.preload = 'auto';
+    audio.volume = SFX_VOLUME[key] ?? 0.65;
+    return [key, audio];
+  }));
 
   const ITEM_DATA = window.MINIPLAIN_ITEMS || {};
   const ITEMS = Object.fromEntries(Object.entries(ITEM_DATA).map(([id, item]) => [id, {
@@ -1725,6 +1872,34 @@
     updateBgmButton();
   }
 
+  function playSfx(name) {
+    const base = sfxCache[name];
+    if (!base) return;
+    const audio = base.cloneNode();
+    audio.volume = SFX_VOLUME[name] ?? base.volume;
+    audio.play().catch(() => {
+      // Browser autoplay policies may block sounds until a user gesture.
+    });
+  }
+
+  function animalSfxName(type) {
+    if (type === 'chicken') return 'chickenCluck';
+    if (type === 'cow') return 'cowMoo';
+    if (type === 'liangtian_dog') return 'puppyBark';
+    return null;
+  }
+
+  function playAnimalSfx(type) {
+    const name = animalSfxName(type);
+    if (name) playSfx(name);
+  }
+
+  function shouldPlayButtonClickSfx(target) {
+    const button = target.closest?.('button');
+    if (!button || button.disabled) return false;
+    return !button.matches('#btn-adventure-book, #adventure-prev, #adventure-next, [data-view-page]');
+  }
+
   const touchQuery = window.matchMedia?.('(hover: none), (pointer: coarse)');
   const portraitQuery = window.matchMedia?.('(orientation: portrait)');
   let mobileControlsActive = false;
@@ -1787,8 +1962,14 @@
     PAGES.splice(0, PAGES.length, ...(window.MINIPLAIN_PAGES || []).map(page => t(`pages.entries.${page.id}.text`, {}, page.text)));
   }
 
+  let gameMode = 'classic';
   let grid = [];
   let player = { x: CENTER, y: CENTER, stamina: 10, exp: 0, level: 0, breaks: 0 };
+  let endlessViewCenter = { x: CENTER, y: CENTER };
+  let endlessCenterAnimation = null;
+  let inventoryCollapsed = false;
+  let inventorySearch = '';
+  let endlessSuppressCellClick = false;
   let inventory = [];
   const chestStorages = {};
   let invUsed = 0;
@@ -1802,6 +1983,7 @@
   const collectedPages = [];
   const submittedPages = [];
   let crystalBallPos = null;
+  let crystalBlessed = false;
   let stoneBreaks = 0;
   let breaksSinceEgg = 0;
   let eggGuaranteed = false;
@@ -2030,11 +2212,13 @@
     </div>`;
     document.getElementById('adventure-prev').onclick = () => {
       if (adventurePageIndex <= 0) return;
+      playSfx('bookOpen');
       adventurePageIndex--;
       renderAdventureHandbook();
     };
     document.getElementById('adventure-next').onclick = () => {
       if (adventurePageIndex >= ADVENTURE_PAGES.length - 1 || !canOpenAdventurePage(adventurePageIndex + 1)) return;
+      playSfx('bookOpen');
       adventurePageIndex++;
       markAdventurePageViewed(adventurePageIndex);
       renderAdventureHandbook();
@@ -2046,6 +2230,7 @@
   }
 
   function openAdventureHandbook() {
+    playSfx('bookOpen');
     while (!canOpenAdventurePage(adventurePageIndex) && adventurePageIndex > 0) adventurePageIndex--;
     adventureBookHasNewPage = false;
     markAdventurePageViewed(adventurePageIndex);
@@ -2065,6 +2250,299 @@
     forcedBush: false,
   };
 
+  function isEndlessMode() {
+    return gameMode === 'endless';
+  }
+
+  function inventoryMax() {
+    return isEndlessMode() && crystalBlessed ? Infinity : INV_MAX;
+  }
+
+  function formatCapacity(current, max) {
+    return Number.isFinite(max) ? `(${current}/${max})` : `(${current}/${UNLIMITED_CAP_LABEL})`;
+  }
+
+  function createMapCell() {
+    return {
+      stone: true,
+      ground: 'stone',
+      hidden: null,
+      entity: null,
+      entities: [],
+      plant: null,
+      structure: null,
+      mature: 0,
+      treeHits: 0,
+      wheatHits: 0,
+      potatoHits: 0,
+      hadTree: false,
+      incubatingEgg: 0,
+      agingItem: null,
+      groundLoot: null,
+      lit: false,
+      spawn: false,
+    };
+  }
+
+  function ensureGridRow(y) {
+    if (!grid[y]) grid[y] = isEndlessMode() ? {} : [];
+    return grid[y];
+  }
+
+  function cellAt(x, y) {
+    if (!isEndlessMode()) return grid[y]?.[x];
+    const row = ensureGridRow(y);
+    if (!row[x]) row[x] = createMapCell();
+    return row[x];
+  }
+
+  function forEachMapCell(callback) {
+    if (!isEndlessMode()) {
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          callback(grid[y][x], x, y);
+        }
+      }
+      return;
+    }
+    Object.keys(grid).forEach(yKey => {
+      const row = grid[yKey];
+      Object.keys(row).forEach(xKey => callback(row[xKey], Number(xKey), Number(yKey)));
+    });
+  }
+
+  function ensureLoadedArea(cx, cy, radius = ENDLESS_PRELOAD_RADIUS) {
+    if (!isEndlessMode()) return;
+    for (let y = cy - radius; y <= cy + radius; y++) {
+      for (let x = cx - radius; x <= cx + radius; x++) {
+        cellAt(x, y);
+      }
+    }
+  }
+
+  function ensureEndlessLoaded() {
+    if (!isEndlessMode()) return;
+    ensureLoadedArea(player.x, player.y);
+    ensureLoadedArea(endlessViewCenter.x, endlessViewCenter.y, CENTER + 2);
+  }
+
+  function centerEndlessViewOnPlayer() {
+    endlessViewCenter = { x: player.x, y: player.y };
+    ensureEndlessLoaded();
+  }
+
+  function cancelEndlessCenterAnimation() {
+    if (!endlessCenterAnimation) return;
+    clearInterval(endlessCenterAnimation);
+    endlessCenterAnimation = null;
+  }
+
+  function animateEndlessViewTo(targetX, targetY) {
+    if (!isEndlessMode()) return;
+    cancelEndlessCenterAnimation();
+    if (endlessViewCenter.x === targetX && endlessViewCenter.y === targetY) {
+      render();
+      return;
+    }
+    endlessCenterAnimation = setInterval(() => {
+      const dx = Math.sign(targetX - endlessViewCenter.x);
+      const dy = Math.sign(targetY - endlessViewCenter.y);
+      if (!dx && !dy) {
+        cancelEndlessCenterAnimation();
+        render();
+        return;
+      }
+      endlessViewCenter = {
+        x: endlessViewCenter.x + dx,
+        y: endlessViewCenter.y + dy,
+      };
+      ensureEndlessLoaded();
+      render();
+      if (endlessViewCenter.x === targetX && endlessViewCenter.y === targetY) {
+        cancelEndlessCenterAnimation();
+      }
+    }, 42);
+  }
+
+  function visibleMapBounds() {
+    if (!isEndlessMode()) return { startX: 0, startY: 0, width: SIZE, height: SIZE };
+    return {
+      startX: endlessViewCenter.x - ENDLESS_VIEW_HALF_X,
+      startY: endlessViewCenter.y - ENDLESS_VIEW_HALF_Y,
+      width: ENDLESS_VIEW_WIDTH,
+      height: ENDLESS_VIEW_HEIGHT,
+    };
+  }
+
+  function nudgeEndlessViewForPlayerMove(prevX, prevY, dx, dy) {
+    if (!isEndlessMode()) return;
+    const view = visibleMapBounds();
+    if (dx < 0 && prevX <= view.startX + 1) endlessViewCenter.x += dx;
+    if (dx > 0 && prevX >= view.startX + view.width - 2) endlessViewCenter.x += dx;
+    if (dy < 0 && prevY <= view.startY + 1) endlessViewCenter.y += dy;
+    if (dy > 0 && prevY >= view.startY + view.height - 2) endlessViewCenter.y += dy;
+    ensureEndlessLoaded();
+  }
+
+  function serializeEndlessGrid() {
+    const saved = {};
+    forEachMapCell((c, x, y) => {
+      if (!saved[y]) saved[y] = {};
+      saved[y][x] = {
+        ...c,
+        entity: null,
+        entities: cellAnimals(c).map(animal => ({ ...animal })),
+      };
+    });
+    return saved;
+  }
+
+  function endlessSavePayload() {
+    return {
+      version: ENDLESS_SAVE_VERSION,
+      savedAt: Date.now(),
+      gameMode: 'endless',
+      grid: serializeEndlessGrid(),
+      player: { ...player },
+      endlessViewCenter: { ...endlessViewCenter },
+      inventory: inventory.map(item => ({ ...item })),
+      chestStorages: JSON.parse(JSON.stringify(chestStorages)),
+      craftSlots: [...craftSlots],
+      craftPickId,
+      selectedInv,
+      placedMode,
+      logLines: [...logLines],
+      pageCount,
+      collectedPages: [...collectedPages],
+      submittedPages: [...submittedPages],
+      crystalBallPos: crystalBallPos ? { ...crystalBallPos } : null,
+      crystalBlessed,
+      stoneBreaks,
+      breaksSinceEgg,
+      eggGuaranteed,
+      merchantBought: { ...merchantBought },
+      goldenBoxSpawned,
+      liangtianDogSpawned,
+      guarantees: { ...guarantees },
+      adventurePageIndex,
+      adventureAchievements: [...adventureAchievements],
+      viewedAdventurePages: [...viewedAdventurePages],
+      announcedAdventurePages: [...announcedAdventurePages],
+      adventureBookHasNewPage,
+      inventoryCollapsed,
+      inventorySearch,
+    };
+  }
+
+  function readEndlessSave() {
+    try {
+      const raw = localStorage.getItem(ENDLESS_SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed?.version === ENDLESS_SAVE_VERSION ? parsed : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveEndlessProgress() {
+    if (!isEndlessMode()) return false;
+    try {
+      localStorage.setItem(ENDLESS_SAVE_KEY, JSON.stringify(endlessSavePayload()));
+      addLog('无尽模式进度已保存到本地。');
+      render();
+      return true;
+    } catch (err) {
+      addLog('保存失败：浏览器本地存储不可用或空间不足。');
+      return false;
+    }
+  }
+
+  function normalizeLoadedGrid() {
+    forEachMapCell(c => {
+      c.entities = Array.isArray(c.entities) ? c.entities.filter(animal => animal?.alive) : [];
+      c.entity = topAnimal(c);
+    });
+  }
+
+  function applyEndlessSave(save) {
+    if (!save?.grid || !save?.player) return false;
+    cancelEndlessCenterAnimation();
+    gameMode = 'endless';
+    document.body.classList.add('endless-mode');
+    document.getElementById('victory-modal').classList.remove('show');
+    document.getElementById('modal').classList.remove('show');
+    setModalVariant(null);
+
+    grid = save.grid || {};
+    player = { x: 0, y: 0, stamina: 10, exp: 0, level: 0, breaks: 0, ...save.player };
+    endlessViewCenter = save.endlessViewCenter ? { ...save.endlessViewCenter } : { x: player.x, y: player.y };
+    inventory = Array.isArray(save.inventory) ? save.inventory.map(item => ({ ...item })) : [];
+    Object.keys(chestStorages).forEach(k => delete chestStorages[k]);
+    Object.entries(save.chestStorages || {}).forEach(([key, value]) => {
+      chestStorages[key] = Array.isArray(value) ? value.map(item => ({ ...item })) : [];
+    });
+    craftSlots = Array.isArray(save.craftSlots) ? [...save.craftSlots] : [null, null];
+    craftPickId = save.craftPickId || null;
+    selectedInv = save.selectedInv || null;
+    placedMode = save.placedMode || null;
+    logLines = Array.isArray(save.logLines) ? [...save.logLines].slice(0, 12) : [];
+    pageCount = save.pageCount || 0;
+    collectedPages.length = 0;
+    collectedPages.push(...(Array.isArray(save.collectedPages) ? save.collectedPages : []));
+    submittedPages.length = 0;
+    submittedPages.push(...(Array.isArray(save.submittedPages) ? save.submittedPages : []));
+    crystalBallPos = save.crystalBallPos ? { ...save.crystalBallPos } : null;
+    crystalBlessed = !!save.crystalBlessed;
+    stoneBreaks = save.stoneBreaks || 0;
+    breaksSinceEgg = save.breaksSinceEgg || 0;
+    eggGuaranteed = !!save.eggGuaranteed;
+    merchantBought = { rod: false, sword: false, axe: false, ...(save.merchantBought || {}) };
+    goldenBoxSpawned = save.goldenBoxSpawned || 0;
+    liangtianDogSpawned = !!save.liangtianDogSpawned;
+    Object.assign(guarantees, {
+      firstBreak: false, pool: false, bush: false, stone2: 0, iron2: 0,
+      forcedPool: false, forcedBush: false,
+    }, save.guarantees || {});
+    adventurePageIndex = save.adventurePageIndex || 0;
+    adventureAchievements.clear();
+    (Array.isArray(save.adventureAchievements) ? save.adventureAchievements : []).forEach(id => adventureAchievements.add(id));
+    viewedAdventurePages.clear();
+    (Array.isArray(save.viewedAdventurePages) ? save.viewedAdventurePages : [0]).forEach(index => viewedAdventurePages.add(index));
+    announcedAdventurePages.clear();
+    (Array.isArray(save.announcedAdventurePages) ? save.announcedAdventurePages : [0]).forEach(index => announcedAdventurePages.add(index));
+    adventureBookHasNewPage = !!save.adventureBookHasNewPage;
+    inventoryCollapsed = !!save.inventoryCollapsed;
+    inventorySearch = save.inventorySearch || '';
+
+    devToolsActive = false;
+    devIgnoreStaminaLimit = false;
+    devIgnoreInventoryLimit = false;
+    devIgnoreMovementLimit = false;
+    devDisableDayNight = false;
+    devFastMine = false;
+    devAllTools = false;
+    devShowAllCodex = false;
+    devAdventureComplete = false;
+    devItemSearch = '';
+    devBulkClearingStones = false;
+
+    normalizeLoadedGrid();
+    ensureEndlessLoaded();
+    addLog('已读取本地无尽模式存档。');
+    render();
+    return true;
+  }
+
+  function startSavedEndlessMode() {
+    const save = readEndlessSave();
+    if (!save || !applyEndlessSave(save)) {
+      showModal('无尽模式存档', '<p>没有找到可用的本地存档。</p>');
+      return;
+    }
+    showScreen('game');
+  }
+
   function fibExpNeeded(level) {
     if (level <= 0) return 1;
     if (level === 1) return 1;
@@ -2082,36 +2560,19 @@
   }
 
   function initGrid() {
-    grid = [];
-    for (let y = 0; y < SIZE; y++) {
-      const row = [];
-      for (let x = 0; x < SIZE; x++) {
-        row.push({
-          stone: true,
-          ground: 'stone',
-          hidden: null,
-          entity: null,
-          entities: [],
-          plant: null,
-          structure: null,
-          mature: 0,
-          treeHits: 0,
-          wheatHits: 0,
-          potatoHits: 0,
-          hadTree: false,
-          incubatingEgg: 0,
-          agingItem: null,
-          groundLoot: null,
-          lit: false,
-          spawn: false,
-        });
+    grid = isEndlessMode() ? {} : [];
+    if (!isEndlessMode()) {
+      for (let y = 0; y < SIZE; y++) {
+        const row = [];
+        for (let x = 0; x < SIZE; x++) row.push(createMapCell());
+        grid.push(row);
       }
-      grid.push(row);
     }
-    const c = grid[CENTER][CENTER];
+    const c = isEndlessMode() ? cellAt(player.x, player.y) : grid[CENTER][CENTER];
     c.stone = false;
     c.ground = 'normal';
     c.spawn = true;
+    if (isEndlessMode()) centerEndlessViewOnPlayer();
     discoverMapEntry('spawn');
   }
 
@@ -2125,11 +2586,14 @@
   }
 
   function inBounds(x, y) {
+    if (isEndlessMode()) return Number.isFinite(x) && Number.isFinite(y);
     return x >= 0 && x < SIZE && y >= 0 && y < SIZE;
   }
 
   function adjacent(x, y) {
-    return [[0,-1],[0,1],[-1,0],[1,0]].map(([dx,dy]) => [x+dx, y+dy]).filter(([ax,ay]) => inBounds(ax,ay));
+    const coords = [[0,-1],[0,1],[-1,0],[1,0]].map(([dx,dy]) => [x+dx, y+dy]).filter(([ax,ay]) => inBounds(ax,ay));
+    if (isEndlessMode()) coords.forEach(([ax, ay]) => cellAt(ax, ay));
+    return coords;
   }
 
   const ANIMAL_LAYER_RANK = { cow: 1, chicken: 2, wolf: 3, liangtian_dog: 4 };
@@ -2180,30 +2644,30 @@
   }
 
   function playerAdjacentToTopAnimal(type) {
-    return adjacent(player.x, player.y).some(([ax, ay]) => topAnimal(grid[ay][ax])?.type === type);
+    return adjacent(player.x, player.y).some(([ax, ay]) => topAnimal(cellAt(ax, ay))?.type === type);
   }
 
   function canMilkCowAt(x, y) {
-    return topAnimal(grid[y][x])?.type === 'cow' &&
+    return topAnimal(cellAt(x, y))?.type === 'cow' &&
       adjacent(player.x, player.y).some(([ax, ay]) => ax === x && ay === y);
   }
 
   function hasNormalGroundNear(x, y) {
     return adjacent(x, y).some(([ax, ay]) => {
-      const c = grid[ay][ax];
+      const c = cellAt(ax, ay);
       return !c.stone && (c.ground === 'normal' || c.structure === 'bridge');
     });
   }
 
   function canMoveTo(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (c.stone) return false;
     if (c.ground === 'water' && c.structure !== 'bridge') return false;
     return true;
   }
 
   function cellHasStructure(ax, ay, type) {
-    const c = grid[ay][ax];
+    const c = cellAt(ax, ay);
     if (type === 'water') return c.ground === 'water';
     return c.structure === type;
   }
@@ -2219,7 +2683,7 @@
   }
 
   function nearWater(x, y) {
-    return adjacent(x, y).some(([ax, ay]) => grid[ay][ax].ground === 'water');
+    return adjacent(x, y).some(([ax, ay]) => cellAt(ax, ay).ground === 'water');
   }
 
   function nearWater8(x, y) {
@@ -2227,7 +2691,7 @@
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
         const nx = x + dx, ny = y + dy;
-        if (inBounds(nx, ny) && grid[ny][nx].ground === 'water') return true;
+        if (inBounds(nx, ny) && cellAt(nx, ny).ground === 'water') return true;
       }
     }
     return false;
@@ -2235,7 +2699,7 @@
 
   function adjacentToMatureWheat(x, y) {
     return adjacent(x, y).some(([ax, ay]) => {
-      const nc = grid[ay][ax];
+      const nc = cellAt(ax, ay);
       return nc.plant === 'wheat' && nc.wheatHits >= 3;
     });
   }
@@ -2271,11 +2735,11 @@
   }
 
   function findAnimalCell(animal) {
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        if (cellAnimals(grid[y][x]).includes(animal)) return { x, y, c: grid[y][x] };
-      }
-    }
+    let found = null;
+    forEachMapCell((c, x, y) => {
+      if (!found && cellAnimals(c).includes(animal)) found = { x, y, c };
+    });
+    if (found) return found;
     return null;
   }
 
@@ -2300,7 +2764,7 @@
 
   function spawnAnimalAtPlayerDev(type) {
     if (!DEV_ANIMAL_TYPES.includes(type)) return false;
-    const c = grid[player.y]?.[player.x];
+    const c = cellAt(player.x, player.y);
     if (!c || c.stone) return false;
     addAnimalToCell(c, createAnimal(type));
     discoverMapEntry(type);
@@ -2310,7 +2774,7 @@
   }
 
   function currentAgingTableCell() {
-    const c = grid[player.y]?.[player.x];
+    const c = cellAt(player.x, player.y);
     return c?.structure === 'aging_table' ? c : null;
   }
 
@@ -2319,7 +2783,7 @@
   }
 
   function canPlaceNestEggCell(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     return !c.stone && c.ground === 'normal' && c.structure === 'hay_nest' &&
       !hasAnimals(c) && !c.incubatingEgg && !c.groundLoot;
   }
@@ -2353,7 +2817,7 @@
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
         const nx = x + dx, ny = y + dy;
-        if (inBounds(nx, ny) && grid[ny][nx].ground === 'water') return true;
+        if (inBounds(nx, ny) && cellAt(nx, ny).ground === 'water') return true;
       }
     }
     return false;
@@ -2364,11 +2828,11 @@
   }
 
   function canPlaceIronPlate(x, y) {
-    return canPlaceOnCell(x, y) && adjacent(x, y).some(([ax, ay]) => grid[ay][ax].structure === 'campfire');
+    return canPlaceOnCell(x, y) && adjacent(x, y).some(([ax, ay]) => cellAt(ax, ay).structure === 'campfire');
   }
 
   function canPlaceBridge(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     return !c.stone && c.ground === 'water' && !c.structure && !hasAnimals(c) && !c.groundLoot;
   }
 
@@ -2438,7 +2902,7 @@
   }
 
   function playerOnStorageChest() {
-    const c = grid[player.y][player.x];
+    const c = cellAt(player.x, player.y);
     return c.structure === 'storage_chest';
   }
 
@@ -2523,7 +2987,7 @@
     const id = slot.id;
     if (!removeFromContainer(fromList, id, n)) return 0;
     if (!addToContainer(toList, toMaxVol, id, n)) {
-      addToContainer(fromList, fromList === inventory ? INV_MAX : CHEST_MAX, id, n);
+      addToContainer(fromList, fromList === inventory ? inventoryMax() : CHEST_MAX, id, n);
       return 0;
     }
     return n;
@@ -2535,25 +2999,25 @@
     const id = slot.id;
     if (!removeFromContainer(fromList, id, 1)) return false;
     if (!addToContainer(toList, toMaxVol, id, 1, toList === inventory ? logT('inventoryFull', {}, 'Inventory full!') : logT('chestFull', {}, 'Chest full!'))) {
-      addToContainer(fromList, fromList === inventory ? INV_MAX : CHEST_MAX, id, 1);
+      addToContainer(fromList, fromList === inventory ? inventoryMax() : CHEST_MAX, id, 1);
       return false;
     }
     return true;
   }
 
   function addItem(id, n = 1) {
-    return addToContainer(inventory, INV_MAX, id, n, logT('inventoryFull', {}, 'Inventory full!'));
+    return addToContainer(inventory, inventoryMax(), id, n, logT('inventoryFull', {}, 'Inventory full!'));
   }
 
   function dropLootOnCell(x, y, id, n = 1) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (c.groundLoot && c.groundLoot.id === id) c.groundLoot.count += n;
     else c.groundLoot = { id, count: n };
   }
 
   /** Adds loot to inventory first, otherwise drops it on this cell. */
   function giveItemOrDropOnCell(x, y, id, n = 1) {
-    if (addToContainer(inventory, INV_MAX, id, n)) return 'inv';
+    if (addToContainer(inventory, inventoryMax(), id, n)) return 'inv';
     dropLootOnCell(x, y, id, n);
     return 'ground';
   }
@@ -2610,49 +3074,50 @@
 
   function shouldRevealCrystalBall() {
     if (crystalBallPos) return false;
-    if (stoneBreaks >= 121 || countStoneCells() <= 0) return true;
+    if (stoneBreaks >= 121 || (!isEndlessMode() && countStoneCells() <= 0)) return true;
     const chance = crystalChanceForStoneBreak(stoneBreaks);
     return chance > 0 && Math.random() < chance;
   }
 
   function countStoneCells() {
     let n = 0;
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++)
-        if (grid[y][x].stone) n++;
+    forEachMapCell(c => {
+      if (c.stone) n++;
+    });
     return n;
   }
 
   function syncCrystalBallPos() {
-    if (crystalBallPos && grid[crystalBallPos.y]?.[crystalBallPos.x]?.structure === 'crystal_ball') return true;
+    if (crystalBallPos && cellAt(crystalBallPos.x, crystalBallPos.y)?.structure === 'crystal_ball') return true;
     crystalBallPos = null;
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        if (grid[y][x].structure === 'crystal_ball') {
-          crystalBallPos = { x, y };
-          return true;
-        }
+    let found = false;
+    forEachMapCell((c, x, y) => {
+      if (!found && c.structure === 'crystal_ball') {
+        crystalBallPos = { x, y };
+        found = true;
       }
-    }
-    return false;
+    });
+    return found;
   }
 
   function hasWaterCell() {
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++)
-        if (grid[y][x].ground === 'water') return true;
-    return false;
+    let found = false;
+    forEachMapCell(c => {
+      if (c.ground === 'water') found = true;
+    });
+    return found;
   }
 
   function hasBushCell() {
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++)
-        if (grid[y][x].plant === 'bush') return true;
-    return false;
+    let found = false;
+    forEachMapCell(c => {
+      if (c.plant === 'bush') found = true;
+    });
+    return found;
   }
 
   function isDevProtectedCell(x, y) {
-    return grid[y][x].spawn || (x === player.x && y === player.y);
+    return cellAt(x, y).spawn || (x === player.x && y === player.y);
   }
 
   function findDevRevealCell() {
@@ -2663,17 +3128,17 @@
       c => !c.stone,
     ];
     for (const pass of passes) {
-      for (let y = 0; y < SIZE; y++) {
-        for (let x = 0; x < SIZE; x++) {
-          if (!isDevProtectedCell(x, y) && pass(grid[y][x])) return [x, y];
-        }
-      }
+      let found = null;
+      forEachMapCell((c, x, y) => {
+        if (!found && !isDevProtectedCell(x, y) && pass(c)) found = [x, y];
+      });
+      if (found) return found;
     }
     return null;
   }
 
   function resetCellForDevReveal(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (c.structure === 'crystal_ball') crystalBallPos = null;
     c.stone = false;
     c.ground = 'normal';
@@ -2718,7 +3183,7 @@
     if (hidden?.type === 'crystal_ball') return hidden;
     if (allPagesCollected()) return hidden;
     const missing = PAGE_TOTAL - collectedPages.length;
-    const stonesLeft = countStoneCells();
+    const stonesLeft = isEndlessMode() ? Infinity : countStoneCells();
     const required = Math.min(PAGE_TOTAL, Math.floor(player.breaks / PAGE_PITY_EVERY));
     const behindSchedule = required > 0 && collectedPages.length < required;
     const mapAlmostClear = stonesLeft <= missing;
@@ -2753,7 +3218,7 @@
     }
     if (r < 0.40) return { type: 'water' };
     if (r < 0.60) {
-      if (!liangtianDogSpawned && Math.random() < 0.05) return { type: 'liangtian_dog' };
+      if ((!liangtianDogSpawned || isEndlessMode()) && Math.random() < 0.05) return { type: 'liangtian_dog' };
       if (player.breaks > 20 && Math.random() < 0.08) return { type: 'wolf' };
       if (Math.random() < 0.5) return { type: 'chicken' };
       return { type: 'cow' };
@@ -2761,7 +3226,7 @@
     if (r < 0.65) return { type: 'wood_chest' };
     if (r < 0.70) return { type: 'paper_bag' };
     if (r < 0.80) {
-      if (nearWater(cell.x, cell.y) || adjacent(cell.x, cell.y).some(([ax, ay]) => grid[ay][ax].ground === 'water'))
+      if (nearWater(cell.x, cell.y) || adjacent(cell.x, cell.y).some(([ax, ay]) => cellAt(ax, ay).ground === 'water'))
         return { type: 'tree' };
       return { type: 'empty' };
     }
@@ -2775,7 +3240,7 @@
   }
 
   function applyReveal(x, y, hidden) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     c.hidden = hidden;
     switch (hidden.type) {
       case 'toolbox':
@@ -2789,6 +3254,7 @@
         c.ground = 'water';
         guarantees.pool = true;
         discoverMapEntry('water');
+        playSfx('waterFlow');
         addLog(logT('revealWater', {}, 'Found a water pool.'));
         break;
       case 'plant':
@@ -2803,12 +3269,14 @@
         addAnimalToCell(c, 'chicken');
         c.ground = 'normal';
         discoverMapEntry('chicken');
+        playAnimalSfx('chicken');
         addLog(logT('revealChicken', {}, 'Found a chicken.'));
         break;
       case 'cow':
         addAnimalToCell(c, 'cow');
         c.ground = 'normal';
         discoverMapEntry('cow');
+        playAnimalSfx('cow');
         addLog(logT('revealCow', {}, 'Found a cow.'));
         break;
       case 'liangtian_dog':
@@ -2816,6 +3284,7 @@
         c.ground = 'normal';
         liangtianDogSpawned = true;
         discoverMapEntry('liangtian_dog');
+        playAnimalSfx('liangtian_dog');
         addLog(logT('revealLiangtianDog', {}, 'Found Liangtian Dog.'));
         break;
       case 'wolf':
@@ -2872,7 +3341,9 @@
         c.structure = 'golden';
         c.ground = 'normal';
         discoverMapEntry('golden');
-        addLog(logT('revealGolden', { max: GOLDEN_BOX_MAX }, `Found a golden box. Max ${GOLDEN_BOX_MAX}.`));
+        addLog(isEndlessMode()
+          ? '发现神秘金色盒子。无尽模式中它还会继续出现。'
+          : logT('revealGolden', { max: GOLDEN_BOX_MAX }, `Found a golden box. Max ${GOLDEN_BOX_MAX}.`));
         break;
       case 'silver_box':
         c.structure = 'silver_box';
@@ -2886,6 +3357,7 @@
         crystalBallPos = { x, y };
         discoverMapEntry('crystal_ball');
         unlockAdventureAchievement('found_crystal');
+        playSfx('magicPianoChord');
         addLog(logT('revealCrystal', {}, 'Found the crystal ball.'));
         break;
     }
@@ -2893,46 +3365,42 @@
 
   function maybeWolfAttack() {
     const targets = [];
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        const animal = topAnimal(c);
-        if (animal && (animal.type === 'chicken' || animal.type === 'cow'))
-          if (chebDist(x, y, player.x, player.y) <= 4) targets.push([x, y]);
+    forEachMapCell((c, x, y) => {
+      const animal = topAnimal(c);
+      if (animal && (animal.type === 'chicken' || animal.type === 'cow') && chebDist(x, y, player.x, player.y) <= 4) {
+        targets.push([x, y]);
       }
+    });
     if (targets.length && Math.random() < 0.4) {
       const [tx, ty] = targets[Math.floor(Math.random() * targets.length)];
-      removeTopAnimalFromCell(grid[ty][tx]);
+      removeTopAnimalFromCell(cellAt(tx, ty));
       addLog(logT('wolfAttack', {}, 'The wolf attacked nearby animals!'));
     }
   }
 
   function processLiangtianDogDawnGifts() {
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        const dogs = cellAnimals(c).filter(animal => animal.type === 'liangtian_dog');
-        dogs.forEach(dog => {
-          const slot = dog.bagItem;
-          if (!slot || slot.giftReady) return;
-          if (slot.id === 'fisher_fish') {
-            removeAnimalFromCell(c, dog);
-            addLog(logT('dogFisherFarewell', {}, '良田犬和鱼者去寻找王的农药，离开了你！'));
-            return;
-          }
-          const giftId = dogGiftFor(slot.id);
-          dog.bagItem = { id: giftId, giftReady: true };
-          dog.seekPlayer = true;
-          discoverItem(giftId);
-          maybeUnlockAdventureForItem(giftId);
-          addLog(logT('dogGiftReady', { item: itemDisplay(giftId) }, `小狗的感谢礼：${ITEMS[giftId]?.name || giftId}`));
-        });
-      }
-    }
+    forEachMapCell(c => {
+      const dogs = cellAnimals(c).filter(animal => animal.type === 'liangtian_dog');
+      dogs.forEach(dog => {
+        const slot = dog.bagItem;
+        if (!slot || slot.giftReady) return;
+        if (slot.id === 'fisher_fish') {
+          removeAnimalFromCell(c, dog);
+          addLog(logT('dogFisherFarewell', {}, '良田犬和鱼者去寻找王的农药，离开了你！'));
+          return;
+        }
+        const giftId = dogGiftFor(slot.id);
+        dog.bagItem = { id: giftId, giftReady: true };
+        dog.seekPlayer = true;
+        discoverItem(giftId);
+        maybeUnlockAdventureForItem(giftId);
+        addLog(logT('dogGiftReady', { item: itemDisplay(giftId) }, `小狗的感谢礼：${ITEMS[giftId]?.name || giftId}`));
+      });
+    });
   }
 
   function breakStone(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (!c.stone) return;
     if (!devFastMine && !hasNormalGroundNear(x, y)) {
       addLog(logT('needNormalNeighbor', {}, 'Need adjacent normal ground to mine.'));
@@ -2966,7 +3434,7 @@
     }
     if (shouldRevealCrystalBall()) {
       hidden = { type: 'crystal_ball' };
-    } else if (player.breaks >= 40 && goldenBoxSpawned < GOLDEN_BOX_MAX && Math.random() < 0.12) {
+    } else if (player.breaks >= 40 && (isEndlessMode() || goldenBoxSpawned < GOLDEN_BOX_MAX) && Math.random() < 0.12) {
       hidden = { type: 'golden' };
       goldenBoxSpawned++;
     }
@@ -2982,22 +3450,20 @@
 
   function onBreakEffects() {
     breaksSinceEgg++;
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        if (cellAnimals(c).some(animal => animal.type === 'chicken')) {
-          if (!eggGuaranteed && player.breaks <= 10) {
-            if (breaksSinceEgg >= 10 || Math.random() < 0.1) {
-              addItem('egg');
-              addLog(logT('chickenLaidEgg', {}, 'Chicken laid an egg.'));
-              eggGuaranteed = true;
-            }
-          } else if (Math.random() < 0.1) {
+    forEachMapCell(c => {
+      if (cellAnimals(c).some(animal => animal.type === 'chicken')) {
+        if (!eggGuaranteed && player.breaks <= 10) {
+          if (breaksSinceEgg >= 10 || Math.random() < 0.1) {
             addItem('egg');
             addLog(logT('chickenLaidEgg', {}, 'Chicken laid an egg.'));
+            eggGuaranteed = true;
           }
+        } else if (Math.random() < 0.1) {
+          addItem('egg');
+          addLog(logT('chickenLaidEgg', {}, 'Chicken laid an egg.'));
         }
       }
+    });
 
     if (!devDisableDayNight && player.breaks >= 20 && player.breaks % 20 === 0) {
       addLog(logT('nightFalls', {}, 'Night falls.'));
@@ -3009,63 +3475,57 @@
   }
 
   function tickEggIncubation() {
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        if (!c.incubatingEgg) continue;
-        c.incubatingEgg--;
-        if (c.incubatingEgg <= 0) {
-          c.incubatingEgg = 0;
-          addAnimalToCell(c, 'chicken');
-          discoverMapEntry('chicken');
-          unlockAdventureAchievement('hatched_chick');
-          addLog(logT('eggHatched', {}, 'Egg hatched into a chicken!'));
-        }
+    forEachMapCell(c => {
+      if (!c.incubatingEgg) return;
+      c.incubatingEgg--;
+      if (c.incubatingEgg <= 0) {
+        c.incubatingEgg = 0;
+        addAnimalToCell(c, 'chicken');
+        discoverMapEntry('chicken');
+        unlockAdventureAchievement('hatched_chick');
+        playAnimalSfx('chicken');
+        addLog(logT('eggHatched', {}, 'Egg hatched into a chicken!'));
       }
+    });
   }
 
   function tickPlants() {
-    for (let y = 0; y < SIZE; y++)
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        if (c.plant === 'sapling' || c.plant === 'tree') {
-          if (c.treeHits < 3) {
-            c.treeHits++;
-            if (c.treeHits >= 3) discoverMapEntry('tree');
-          }
-        }
-        if (c.plant === 'wheat') {
-          if (c.wheatHits < 3) c.wheatHits++;
-        }
-        if (c.plant === 'potato_crop') {
-          if (c.potatoHits < 3) c.potatoHits++;
+    forEachMapCell(c => {
+      if (c.plant === 'sapling' || c.plant === 'tree') {
+        if (c.treeHits < 3) {
+          c.treeHits++;
+          if (c.treeHits >= 3) discoverMapEntry('tree');
         }
       }
+      if (c.plant === 'wheat') {
+        if (c.wheatHits < 3) c.wheatHits++;
+      }
+      if (c.plant === 'potato_crop') {
+        if (c.potatoHits < 3) c.potatoHits++;
+      }
+    });
   }
 
   function tickAgingTables() {
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        const slot = c.agingItem;
-        if (c.structure !== 'aging_table' || !slot || slot.ready) continue;
-        slot.remaining--;
-        if (slot.remaining > 0) continue;
+    forEachMapCell(c => {
+      const slot = c.agingItem;
+      if (c.structure !== 'aging_table' || !slot || slot.ready) return;
+      slot.remaining--;
+      if (slot.remaining > 0) return;
 
-        const resolver = AGING_TABLE_RECIPES[slot.id];
-        const productId = resolver ? resolver() : slot.id;
-        if (!productId) {
-          c.agingItem = null;
-          addLog(logT('agingTableWaterGone', {}, '放置台里的水消失了。'));
-          continue;
-        }
-
-        c.agingItem = { id: productId, remaining: 0, ready: true };
-        discoverItem(productId);
-        maybeUnlockAdventureForItem(productId);
-        addLog(logT('agingTableReady', { item: itemDisplay(productId) }, `放置台产出了${ITEMS[productId]?.name || productId}`));
+      const resolver = AGING_TABLE_RECIPES[slot.id];
+      const productId = resolver ? resolver() : slot.id;
+      if (!productId) {
+        c.agingItem = null;
+        addLog(logT('agingTableWaterGone', {}, '放置台里的水消失了。'));
+        return;
       }
-    }
+
+      c.agingItem = { id: productId, remaining: 0, ready: true };
+      discoverItem(productId);
+      maybeUnlockAdventureForItem(productId);
+      addLog(logT('agingTableReady', { item: itemDisplay(productId) }, `放置台产出了${ITEMS[productId]?.name || productId}`));
+    });
   }
 
   function tickTimedProcesses() {
@@ -3110,7 +3570,7 @@
   }
 
   function cellIconMarkup(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (c.stone) return '';
     if (c.structure === 'bridge') return itemCellIconMarkup('bridge');
     if (c.ground === 'water') return '';
@@ -3144,16 +3604,14 @@
 
   function warmLightDistance(x, y) {
     let nearest = null;
-    for (let y2 = 0; y2 < SIZE; y2++) {
-      for (let x2 = 0; x2 < SIZE; x2++) {
-        const structure = grid[y2][x2].structure;
-        const radius = structure === 'campfire' ? 3 : structure === 'oven' ? 1 : 0;
-        if (radius > 0) {
-          const dist = chebDist(x, y, x2, y2);
-          if (dist <= radius && (nearest === null || dist < nearest)) nearest = dist;
-        }
+    forEachMapCell((c, x2, y2) => {
+      const structure = c.structure;
+      const radius = structure === 'campfire' ? 3 : structure === 'oven' ? 1 : 0;
+      if (radius > 0) {
+        const dist = chebDist(x, y, x2, y2);
+        if (dist <= radius && (nearest === null || dist < nearest)) nearest = dist;
       }
-    }
+    });
     return nearest;
   }
 
@@ -3178,13 +3636,13 @@
   function getBreakableCells() {
     const list = [];
     if (devFastMine) {
-      for (let y = 0; y < SIZE; y++)
-        for (let x = 0; x < SIZE; x++)
-          if (grid[y][x].stone) list.push([x, y]);
+      forEachMapCell((c, x, y) => {
+        if (c.stone) list.push([x, y]);
+      });
       return list;
     }
     for (const [ax, ay] of adjacent(player.x, player.y)) {
-      const c = grid[ay][ax];
+      const c = cellAt(ax, ay);
       if (c.stone && hasNormalGroundNear(ax, ay)) list.push([ax, ay]);
     }
     return list;
@@ -3271,7 +3729,7 @@
   }
 
   function interactCell(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (c.stone) {
       breakStone(x, y);
       return;
@@ -3299,6 +3757,7 @@
         addLog(logT('cannotPlaceHere', {}, 'Cannot place here.'));
         return;
       }
+      playAnimalSfx(animal.type);
       if (animal.type === 'liangtian_dog') {
         openLiangtianDogBackpack(animal);
         return;
@@ -3430,16 +3889,17 @@
       const cells = [[bx,by],[bx+1,by],[bx,by+1],[bx+1,by+1]];
       if (!cells.every(([cx,cy]) => inBounds(cx,cy))) { addLog(logT('notEnoughSpace2x2', {}, 'Not enough 2x2 space.')); return; }
       if (!cells.every(([cx,cy]) => {
-        const cc = grid[cy][cx];
+        const cc = cellAt(cx, cy);
         return cc.ground === 'normal' && !cc.stone && !cc.plant && !cc.structure && !hasAnimals(cc) && !cc.groundLoot;
       })) { addLog(logT('needEmpty2x2', {}, '2x2 area must be empty.')); return; }
       if (countItem('building') < 4) { addLog(logT('needBuildingMaterials', {}, 'Need 4 building materials.')); return; }
       removeItem('building', 4);
       for (const [cx,cy] of cells) {
-        grid[cy][cx].structure = 'shelter';
+        cellAt(cx, cy).structure = 'shelter';
       }
       placedMode = null;
       discoverMapEntry('shelter');
+      playSfx('build');
       addLog(logT('buildShelter', {}, 'Built a shelter.'));
       render();
       return;
@@ -3472,6 +3932,7 @@
       c.hadTree = true;
       c.plant = null;
       c.treeHits = 0;
+      playSfx('chopTree');
       addLog(logT('cutTree', {}, 'Cut tree: got wood x3 and sapling.'));
       render();
       return;
@@ -3539,6 +4000,7 @@
     }
 
     if (c.structure === 'crystal_ball') {
+      playSfx('magicPianoChord');
       openCrystalBallUI();
       return;
     }
@@ -3602,16 +4064,30 @@
     const allSubmitted = submittedPages.length >= PAGE_TOTAL;
 
     if (allSubmitted) {
+      const finishLabel = isEndlessMode()
+        ? (crystalBlessed ? '已获得祝福' : '获得水晶球的祝福')
+        : t('crystal.winButton', {}, 'Finish');
+      if (isEndlessMode() && crystalBlessed) {
+        html += `<p class="hint">水晶球的祝福正在陪你继续探索这片无尽平原。</p>`;
+        body.innerHTML = html;
+      }
       footer.innerHTML = `<div class="modal-btn-row">
         <button class="pixel-btn muted" type="button" id="btn-crystal-map">${escapeHtml(t('common.backToMap', {}, 'Back to map'))}</button>
-        <button type="button" id="btn-crystal-win">${escapeHtml(t('crystal.winButton', {}, 'Finish'))}</button>
+        <button type="button" id="btn-crystal-win" ${isEndlessMode() && crystalBlessed ? 'disabled' : ''}>${escapeHtml(finishLabel)}</button>
       </div>`;
       document.getElementById('btn-crystal-map').onclick = () => {
         document.getElementById('modal').classList.remove('show');
       };
       document.getElementById('btn-crystal-win').onclick = () => {
         document.getElementById('modal').classList.remove('show');
-        document.getElementById('victory-modal').classList.add('show');
+        if (isEndlessMode()) {
+          crystalBlessed = true;
+          player.stamina = STAMINA_MAX;
+          addLog('获得水晶球的祝福：体力恢复，背包上限解除，旅途继续。');
+          render();
+        } else {
+          document.getElementById('victory-modal').classList.add('show');
+        }
       };
     } else {
       footer.innerHTML = `<button class="pixel-btn muted" id="modal-close">${escapeHtml(t('common.backToMap', {}, 'Back to map'))}</button>`;
@@ -3634,6 +4110,7 @@
     body.querySelectorAll('[data-view-page]').forEach(btn => {
       btn.onclick = () => {
         const pi = +btn.dataset.viewPage;
+        playSfx('bookOpen');
         showModal(t('pages.genericTitle', { num: PAGE_NUMS[pi] }, `Page ${PAGE_NUMS[pi]}`), '<p>' + escapeHtml(PAGES[pi]) + '</p>');
       };
     });
@@ -3641,11 +4118,16 @@
     document.getElementById('modal').classList.add('show');
   }
 
-  function restartGame() {
+  function restartGame(mode = gameMode) {
+    gameMode = mode;
+    document.body.classList.toggle('endless-mode', isEndlessMode());
     document.getElementById('victory-modal').classList.remove('show');
     document.getElementById('modal').classList.remove('show');
     setModalVariant(null);
-    player = { x: CENTER, y: CENTER, stamina: 10, exp: 0, level: 0, breaks: 0 };
+    player = isEndlessMode()
+      ? { x: 0, y: 0, stamina: 10, exp: 0, level: 0, breaks: 0 }
+      : { x: CENTER, y: CENTER, stamina: 10, exp: 0, level: 0, breaks: 0 };
+    endlessViewCenter = { x: player.x, y: player.y };
     inventory = [];
     Object.keys(chestStorages).forEach(k => delete chestStorages[k]);
     craftSlots = [null, null];
@@ -3657,6 +4139,7 @@
     collectedPages.length = 0;
     submittedPages.length = 0;
     crystalBallPos = null;
+    crystalBlessed = false;
     stoneBreaks = 0;
     breaksSinceEgg = 0;
     eggGuaranteed = false;
@@ -3673,6 +4156,8 @@
     devShowAllCodex = false;
     devAdventureComplete = false;
     devItemSearch = '';
+    inventoryCollapsed = false;
+    inventorySearch = '';
     adventurePageIndex = 0;
     adventureAchievements.clear();
     viewedAdventurePages.clear();
@@ -3685,8 +4170,44 @@
       forcedPool: false, forcedBush: false,
     });
     initGrid();
-    addLog(logT('restart', {}, 'New game started.'));
+    addLog(isEndlessMode() ? '无尽模式开始：地图会随探索继续延展。' : logT('restart', {}, 'New game started.'));
     render();
+  }
+
+  function startGameMode(mode) {
+    restartGame(mode);
+    showScreen('game');
+  }
+
+  function openGameModePrompt() {
+    setModalVariant('new-game');
+    setRichText('modal-title', '选择游戏模式');
+    const save = readEndlessSave();
+    const savedAt = save?.savedAt ? new Date(save.savedAt).toLocaleString() : '';
+    document.getElementById('modal-body').innerHTML = `<p>选择这次进入平原的方式。</p>
+      <div class="mode-choice-grid">
+        <button type="button" class="mode-choice-card" id="btn-mode-classic">
+          <strong>经典游戏</strong>
+          <span>进入原本的 11×11 地图流程，收集书页并完成水晶球结局。</span>
+        </button>
+        <button type="button" class="mode-choice-card" id="btn-mode-endless">
+          <strong>无尽模式</strong>
+          <span>地图按视野预加载并持续扩展，背包无上限，水晶球改为祝福。</span>
+        </button>
+        ${save ? `<button type="button" class="mode-choice-card" id="btn-mode-endless-continue">
+          <strong>继续无尽存档</strong>
+          <span>读取保存在本地的探索进度${savedAt ? `：${escapeHtml(savedAt)}` : '。'}</span>
+        </button>` : ''}
+      </div>`;
+    document.getElementById('modal-footer').innerHTML = `<button class="pixel-btn muted" type="button" id="modal-close">${escapeHtml(t('common.close', {}, 'Close'))}</button>`;
+    document.getElementById('modal-close').onclick = () => {
+      document.getElementById('modal').classList.remove('show');
+      setModalVariant(null);
+    };
+    document.getElementById('btn-mode-classic').onclick = () => startGameMode('classic');
+    document.getElementById('btn-mode-endless').onclick = () => startGameMode('endless');
+    if (save) document.getElementById('btn-mode-endless-continue').onclick = () => startSavedEndlessMode();
+    document.getElementById('modal').classList.add('show');
   }
 
   function openNewGameConfirm() {
@@ -3819,28 +4340,29 @@
   });
 
   function move(dx, dy) {
+    if (isEndlessMode()) cancelEndlessCenterAnimation();
     const nx = player.x + dx, ny = player.y + dy;
     if (!inBounds(nx, ny)) return;
     if (!devIgnoreMovementLimit && !canMoveTo(nx, ny)) {
       addLog(logT('cannotMove', {}, 'Cannot pass water or stone.'));
       return;
     }
+    const prevX = player.x;
+    const prevY = player.y;
     player.x = nx;
     player.y = ny;
+    nudgeEndlessViewForPlayerMove(prevX, prevY, dx, dy);
     moveAnimals();
     render();
   }
 
   function moveAnimals() {
     const animals = [];
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        const c = grid[y][x];
-        cellAnimals(c).forEach(animal => animals.push({ x, y, animal }));
-      }
-    }
+    forEachMapCell((c, x, y) => {
+      cellAnimals(c).forEach(animal => animals.push({ x, y, animal }));
+    });
     animals.forEach(({ x, y, animal }) => {
-      const c = grid[y]?.[x];
+      const c = cellAt(x, y);
       if (!c || !cellAnimals(c).includes(animal)) return;
       const seekingPlayer = animal.type === 'liangtian_dog' && animal.bagItem?.giftReady;
       if (!seekingPlayer && chebDist(x, y, player.x, player.y) > 4) return;
@@ -3855,7 +4377,7 @@
         : opts;
       const [nx, ny] = nextOptions[Math.floor(Math.random() * nextOptions.length)];
       removeAnimalFromCell(c, animal);
-      addAnimalToCell(grid[ny][nx], animal);
+      addAnimalToCell(cellAt(nx, ny), animal);
     });
   }
 
@@ -3985,7 +4507,7 @@
   }
 
   function currentRecipeStation() {
-    const station = grid[player.y][player.x].structure;
+    const station = cellAt(player.x, player.y).structure;
     return RECIPE_STATIONS.has(station) ? station : null;
   }
 
@@ -4073,12 +4595,12 @@
   }
 
   function canPlaceOnCell(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     return !c.stone && c.ground === 'normal' && !c.plant && !c.structure && !hasAnimals(c) && !c.incubatingEgg && !c.groundLoot;
   }
 
   function canPlaceEggCell(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     return !c.stone && c.ground === 'normal' && !c.plant && !c.structure && !hasAnimals(c) && !c.incubatingEgg && !c.groundLoot;
   }
 
@@ -4087,7 +4609,7 @@
     const cells = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]];
     if (!cells.every(([cx, cy]) => inBounds(cx, cy))) return false;
     return cells.every(([cx, cy]) => {
-      const cc = grid[cy][cx];
+      const cc = cellAt(cx, cy);
       return cc.ground === 'normal' && !cc.stone && !cc.plant && !cc.structure && !hasAnimals(cc) && !cc.groundLoot;
     });
   }
@@ -4351,6 +4873,7 @@
     if (mode === 'cook' && ITEM_DATA[productId]?.category === '料理') {
       unlockAdventureAchievement('first_meal');
     }
+    if (mode === 'forge') playSfx('blacksmithHit');
 
     if (isPlaceableItem(productId)) {
       addLog(logT('craftedPlaceable', { item: ITEMS[productId].name }, `Crafted ${ITEMS[productId].name}. Place it from inventory.`));
@@ -4437,7 +4960,7 @@
       if (!chest) return 0;
       const fromList = fromName === 'inv' ? inventory : chest;
       const toList = fromName === 'inv' ? chest : inventory;
-      const toMax = fromName === 'inv' ? CHEST_MAX : INV_MAX;
+      const toMax = fromName === 'inv' ? CHEST_MAX : inventoryMax();
       const idx = +cell.dataset.i;
       const moved = transferEntireStack(fromList, idx, toList, toMax);
       if (moved > 0) {
@@ -4517,7 +5040,7 @@
       if (data?.from === 'craft' && !isNaN(data.slot)) returnCraftSlot(data.slot);
       if (data?.from === 'chest' && playerOnStorageChest()) {
         const chest = getActiveChestStorage();
-        if (chest && transferStackItem(chest, data.index, inventory, INV_MAX)) {
+        if (chest && transferStackItem(chest, data.index, inventory, inventoryMax())) {
           renderInv();
           renderChest();
         }
@@ -4707,7 +5230,7 @@
   }
 
   function tryPlaceStructure(x, y) {
-    const c = grid[y][x];
+    const c = cellAt(x, y);
     if (placedMode === 'place_bridge') {
       if (!canPlaceBridge(x, y)) {
         addLog(logT('bridgeWaterOnly', {}, 'Bridge can only be placed on an unobstructed water tile.'));
@@ -4716,6 +5239,7 @@
       if (!removeItem('bridge')) return false;
       c.structure = 'bridge';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeBridge', {}, 'Built a bridge.'));
       return true;
     }
@@ -4725,6 +5249,7 @@
     if (placedMode === 'place_forge' && removeItem('forge')) {
       c.structure = 'forge';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeForge', {}, 'Placed forge.'));
       return true;
     }
@@ -4732,6 +5257,7 @@
       c.structure = 'storage_chest';
       getChestStorageAt(x, y);
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeChest', {}, 'Placed storage chest.'));
       return true;
     }
@@ -4744,12 +5270,14 @@
       if (!removeItem('campfire')) return false;
       c.structure = 'campfire';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeCampfire', {}, 'Placed campfire.'));
       return true;
     }
     if (placedMode === 'place_oven' && removeItem('oven')) {
       c.structure = 'oven';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeOven', {}, 'Placed oven.'));
       return true;
     }
@@ -4761,18 +5289,21 @@
       if (!removeItem('iron_plate')) return false;
       c.structure = 'iron_plate';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeIronPlate', {}, 'Placed iron plate.'));
       return true;
     }
     if (placedMode === 'place_mill' && removeItem('mill')) {
       c.structure = 'mill';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeMill', {}, 'Placed mill.'));
       return true;
     }
     if (placedMode === 'place_prep_table' && removeItem('prep_table')) {
       c.structure = 'prep_table';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placePrepTable', {}, 'Placed prep table.'));
       return true;
     }
@@ -4780,12 +5311,14 @@
       c.structure = 'aging_table';
       c.agingItem = null;
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeAgingTable', {}, '放置放置台，站在格上可放入一格物品等待变化。'));
       return true;
     }
     if (placedMode === 'place_hay_nest' && removeItem('hay_nest')) {
       c.structure = 'hay_nest';
       placedMode = null;
+      playSfx('build');
       addLog(logT('placeHayNest', {}, '放置干草窝，鸡蛋可以放在上面孵化。'));
       return true;
     }
@@ -4793,17 +5326,24 @@
   }
 
   function render() {
+    ensureEndlessLoaded();
     const night = isNight();
     document.body.classList.toggle('night-mode', night);
+    document.body.classList.toggle('endless-mode', isEndlessMode());
+    document.getElementById('btn-center-map').classList.toggle('screen-hidden', !isEndlessMode());
+    document.getElementById('btn-save-endless').classList.toggle('screen-hidden', !isEndlessMode());
     const g = document.getElementById('grid');
     g.innerHTML = '';
     const breakable = new Set(getBreakableCells().map(([x,y]) => `${x},${y}`));
+    const view = visibleMapBounds();
 
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
+    for (let vy = 0; vy < view.height; vy++) {
+      const y = view.startY + vy;
+      for (let vx = 0; vx < view.width; vx++) {
+        const x = view.startX + vx;
         const el = document.createElement('div');
         el.className = 'cell';
-        const c = grid[y][x];
+        const c = cellAt(x, y);
         const see = canSee(x, y);
         const warmLightDistanceToSource = night ? warmLightDistance(x, y) : null;
 
@@ -4815,7 +5355,7 @@
           else if (c.ground === 'stone') el.classList.add('ground-stone');
           else el.classList.add('ground-normal');
         } else el.classList.add('ground-stone');
-        if (y === SIZE - 1 && !c.stone && c.ground === 'normal') el.classList.add('terrain-bottom');
+        if (vy === view.height - 1 && !c.stone && c.ground === 'normal') el.classList.add('terrain-bottom');
 
         if (x === player.x && y === player.y) el.classList.add('player');
         if (breakable.has(`${x},${y}`)) el.classList.add('breakable');
@@ -4904,6 +5444,10 @@
         el.innerHTML = icon ? `<span class="cell-icon-wrap">${icon}</span>` : '';
 
         el.onclick = () => {
+          if (endlessSuppressCellClick) {
+            endlessSuppressCellClick = false;
+            return;
+          }
           if (!see && !isAdjacentToPlayer(x, y)) return;
           if (placedMode?.startsWith('place_')) {
             if (tryPlaceStructure(x, y)) { render(); return; }
@@ -4975,11 +5519,9 @@
   function clearAllStonesDev() {
     if (!devToolsActive) return;
     const stoneCells = [];
-    for (let y = 0; y < SIZE; y++) {
-      for (let x = 0; x < SIZE; x++) {
-        if (grid[y][x].stone) stoneCells.push([x, y]);
-      }
-    }
+    forEachMapCell((c, x, y) => {
+      if (c.stone) stoneCells.push([x, y]);
+    });
 
     const previousFastMine = devFastMine;
     const previousIgnoreStamina = devIgnoreStaminaLimit;
@@ -4988,7 +5530,7 @@
     devIgnoreStaminaLimit = true;
     try {
       stoneCells.forEach(([x, y]) => {
-        if (grid[y][x].stone) breakStone(x, y);
+        if (cellAt(x, y).stone) breakStone(x, y);
       });
     } finally {
       devBulkClearingStones = false;
@@ -5076,13 +5618,31 @@
   function renderInv() {
     const list = document.getElementById('inventory');
     const vol = invVolume();
-    document.getElementById('inv-cap').textContent = `(${vol}/${INV_MAX})`;
+    document.getElementById('inv-cap').textContent = formatCapacity(vol, inventoryMax());
+    list.classList.toggle('inventory-collapsed', isEndlessMode() && inventoryCollapsed);
+    const toggleBtn = document.getElementById('btn-inventory-toggle');
+    const searchInput = document.getElementById('inventory-search');
+    if (toggleBtn) toggleBtn.textContent = inventoryCollapsed ? '展开' : '折叠';
+    if (searchInput && document.activeElement !== searchInput) searchInput.value = inventorySearch;
+
+    const q = isEndlessMode() ? inventorySearch.trim().toLowerCase() : '';
+    const visibleInventory = inventory
+      .map((it, i) => ({ ...it, index: i }))
+      .filter(it => {
+        if (!q) return true;
+        const name = ITEMS[it.id]?.name || it.id;
+        return it.id.toLowerCase().includes(q) || name.toLowerCase().includes(q);
+      });
+    const visiblePages = collectedPages
+      .filter(pi => !submittedPages.includes(pi) && (!q || 'page lost page 书页 遗落'.includes(q)))
+      .sort((a, b) => a - b);
 
     let html = '';
-    if (!inventory.length && !collectedPages.length) {
+    if (!visibleInventory.length && !visiblePages.length) {
       html = `<div class="inv-empty">${escapeHtml(t('common.empty', {}, 'Empty'))}</div>`;
     } else {
-      html = inventory.map((it, i) => {
+      html = visibleInventory.map(it => {
+        const i = it.index;
         const def = ITEMS[it.id] || { name: it.id };
         const sel = craftPickId === it.id ? 'selected' : (selectedInv === it.id ? 'selected' : '');
         const placeable = isPlaceableItem(it.id);
@@ -5104,7 +5664,7 @@
           <div class="inv-cell-icon">${itemIconMarkup(it.id, 'item-icon', '?')}</div>
           <div class="inv-cell-name">${escapeHtml(def.name)}</div>${countHtml}</div>`;
       }).join('');
-      collectedPages.filter(pi => !submittedPages.includes(pi)).sort((a, b) => a - b).forEach(pi => {
+      visiblePages.forEach(pi => {
         html += `<div class="inv-cell" data-page="${pi}" title="${escapeHtml(t('pages.inventoryTitle', {}, 'Submit at crystal ball'))}">
           <div class="inv-cell-icon">${itemIconMarkup('page', 'item-icon', '?')}</div>
           <div class="inv-cell-name">${escapeHtml(t('pages.inventoryName', { num: PAGE_NUMS[pi] }, `Page(${PAGE_NUMS[pi]})`))}</div></div>`;
@@ -5160,10 +5720,13 @@
     });
     list.querySelectorAll('.inv-cell[data-page]').forEach(el => {
       const pi = +el.dataset.page;
-      el.onclick = () => showModal(
-        t('pages.lostTitle', { num: PAGE_NUMS[pi] }, `Lost page ${PAGE_NUMS[pi]}`),
-        `<p>${escapeHtml(PAGES[pi])}</p><p class="hint">${richTextMarkup(t('pages.submitHint', {}, 'Submit at the crystal ball.'))}</p>`
-      );
+      el.onclick = () => {
+        playSfx('bookOpen');
+        showModal(
+          t('pages.lostTitle', { num: PAGE_NUMS[pi] }, `Lost page ${PAGE_NUMS[pi]}`),
+          `<p>${escapeHtml(PAGES[pi])}</p><p class="hint">${richTextMarkup(t('pages.submitHint', {}, 'Submit at the crystal ball.'))}</p>`
+        );
+      };
     });
     renderChest();
     renderDevTools();
@@ -5191,6 +5754,70 @@
       button.addEventListener('click', e => e.preventDefault());
     });
   }
+
+  function setupEndlessMapPanning() {
+    const wrap = document.getElementById('grid-wrap');
+    let pan = null;
+
+    wrap.addEventListener('pointerdown', e => {
+      if (!isEndlessMode() || e.target.closest('.map-center-btn')) return;
+      cancelEndlessCenterAnimation();
+      pan = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        centerX: endlessViewCenter.x,
+        centerY: endlessViewCenter.y,
+        lastShiftX: 0,
+        lastShiftY: 0,
+        moved: false,
+      };
+      wrap.classList.add('is-panning');
+    });
+
+    wrap.addEventListener('pointermove', e => {
+      if (!pan || pan.id !== e.pointerId) return;
+      const shiftX = Math.trunc((e.clientX - pan.startX) / CELL_SIZE);
+      const shiftY = Math.trunc((e.clientY - pan.startY) / CELL_SIZE);
+      if (!shiftX && !shiftY) return;
+      if (shiftX === pan.lastShiftX && shiftY === pan.lastShiftY) return;
+      pan.lastShiftX = shiftX;
+      pan.lastShiftY = shiftY;
+      endlessViewCenter = {
+        x: pan.centerX - shiftX,
+        y: pan.centerY - shiftY,
+      };
+      pan.moved = true;
+      endlessSuppressCellClick = true;
+      ensureEndlessLoaded();
+      render();
+    });
+
+    function endPan(e) {
+      if (!pan || pan.id !== e.pointerId) return;
+      if (pan.moved) {
+        endlessSuppressCellClick = true;
+        setTimeout(() => { endlessSuppressCellClick = false; }, 0);
+      }
+      pan = null;
+      wrap.classList.remove('is-panning');
+    }
+
+    wrap.addEventListener('pointerup', endPan);
+    wrap.addEventListener('pointercancel', endPan);
+    window.addEventListener('pointerup', endPan);
+    window.addEventListener('pointercancel', endPan);
+
+    document.getElementById('btn-center-map').onclick = e => {
+      e.stopPropagation();
+      endlessSuppressCellClick = false;
+      animateEndlessViewTo(player.x, player.y);
+    };
+  }
+
+  document.addEventListener('click', e => {
+    if (shouldPlayButtonClickSfx(e.target)) playSfx('buttonClick');
+  });
 
   document.getElementById('craft-btn').onclick = doCraft;
   document.querySelector('.craft-result-wrap').addEventListener('click', () => {
@@ -5261,18 +5888,27 @@
     spawnAnimalAtPlayerDev(button.dataset.animal);
     renderDevTools();
   });
+  document.getElementById('btn-inventory-toggle').addEventListener('click', () => {
+    inventoryCollapsed = !inventoryCollapsed;
+    renderInv();
+  });
+  document.getElementById('inventory-search').addEventListener('input', e => {
+    inventorySearch = e.target.value;
+    renderInv();
+  });
   setupCraftDragDrop();
   document.getElementById('btn-victory-restart').onclick = () => restartGame();
   document.getElementById('btn-victory-map').onclick = () => {
     document.getElementById('victory-modal').classList.remove('show');
   };
-  document.getElementById('btn-start-game').onclick = () => showScreen('game');
+  document.getElementById('btn-start-game').onclick = () => openGameModePrompt();
   document.getElementById('btn-open-codex').onclick = () => showScreen('codex');
-  document.getElementById('btn-codex-start').onclick = () => showScreen('game');
+  document.getElementById('btn-codex-start').onclick = () => openGameModePrompt();
   document.getElementById('btn-codex-back').onclick = () => showScreen('menu');
   document.getElementById('btn-game-codex').onclick = () => showScreen('codex');
   document.getElementById('btn-game-menu').onclick = () => showScreen('menu');
   document.getElementById('btn-new-game').onclick = () => openNewGameConfirm();
+  document.getElementById('btn-save-endless').onclick = () => saveEndlessProgress();
   document.getElementById('btn-bgm-toggle').onclick = () => toggleGameBgmMute();
 
   document.addEventListener('stonia:localechange', () => {
@@ -5302,6 +5938,7 @@
 
   initDeviceMode();
   bindMobileControls();
+  setupEndlessMapPanning();
   initGrid();
   addLog(logT('startInitial', {}, 'Stamina 10. Start in the center and break an adjacent stone to find the toolbox.'));
   updateBgmButton();
