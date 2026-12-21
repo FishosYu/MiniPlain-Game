@@ -1,5 +1,6 @@
 (function () {
-  const DEFAULT_LOCALE = 'zh-CN';
+  const DEFAULT_LOCALE = 'en-US';
+  const FALLBACK_LOCALE = 'zh-CN';
   const STORAGE_KEY = 'stonia.locale';
   const dictionaries = window.STONIA_LOCALES || {};
 
@@ -82,7 +83,7 @@
 
   function lookup(key) {
     const active = dictionaries[currentLocale] || {};
-    const fallback = dictionaries[DEFAULT_LOCALE] || {};
+    const fallback = dictionaries[FALLBACK_LOCALE] || {};
     return getPath(active, key) ?? getPath(fallback, key);
   }
 
