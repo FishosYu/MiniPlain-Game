@@ -1729,7 +1729,7 @@
   function itemIconMarkup(id, className = 'item-icon', fallback = '') {
     const def = ITEMS[id];
     if (def?.icon) {
-      return `<img class="${escapeHtml(className)}" src="${escapeHtml(ITEM_ICON_ROOT + def.icon)}" alt="${escapeHtml(def.name || id)}" loading="lazy">`;
+      return `<img class="${escapeHtml(className)}" src="${escapeHtml(ITEM_ICON_ROOT + def.icon)}" alt="${escapeHtml(def.name || id)}">`;
     }
     return escapeHtml(fallback || '?');
   }
@@ -1741,7 +1741,7 @@
   function mapIconMarkup(id, fallback = '') {
     const icon = MAP_ICONS[id];
     if (icon) {
-      return `<img class="cell-icon" src="${escapeHtml(MAP_ICON_ROOT + icon.file)}" alt="${escapeHtml(icon.label || id)}" loading="lazy">`;
+      return `<img class="cell-icon" src="${escapeHtml(MAP_ICON_ROOT + icon.file)}" alt="${escapeHtml(icon.label || id)}">`;
     }
     return escapeHtml(fallback || '');
   }
@@ -1749,9 +1749,59 @@
   function terrainIconMarkup(id, fallback = '') {
     const icon = TERRAIN_ICONS[id];
     if (icon) {
-      return `<img class="terrain-icon" src="${escapeHtml(TERRAIN_ICON_ROOT + icon.file)}" alt="${escapeHtml(icon.label || id)}" loading="lazy">`;
+      return `<img class="terrain-icon" src="${escapeHtml(TERRAIN_ICON_ROOT + icon.file)}" alt="${escapeHtml(icon.label || id)}">`;
     }
     return escapeHtml(fallback || '');
+  }
+
+  const gameImageCache = new Map();
+  let gameImagePreloadPromise = null;
+
+  function gameImageUrls() {
+    const urls = new Set([
+      './assets/2D/ui/adventure-book.svg',
+      './assets/2D/tiles/terrain/grass.png',
+      './assets/2D/tiles/terrain/grass-dirt-edge.png',
+      './assets/2D/tiles/terrain/water.png',
+      './assets/2D/tiles/terrain/stone.png',
+    ]);
+    Object.values(ITEMS).forEach(item => {
+      if (item.icon) urls.add(ITEM_ICON_ROOT + item.icon);
+    });
+    Object.values(MAP_ICONS).forEach(icon => {
+      urls.add(MAP_ICON_ROOT + icon.file);
+    });
+    Object.values(TERRAIN_ICONS).forEach(icon => {
+      urls.add(TERRAIN_ICON_ROOT + icon.file);
+    });
+    return [...urls];
+  }
+
+  function preloadGameImage(src) {
+    if (gameImageCache.has(src)) return gameImageCache.get(src);
+    const pending = new Promise(resolve => {
+      const img = new Image();
+      img.decoding = 'async';
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        resolve(img);
+      };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = src;
+      if (img.complete) finish();
+    });
+    gameImageCache.set(src, pending);
+    return pending;
+  }
+
+  function preloadGameImages() {
+    if (!gameImagePreloadPromise) {
+      gameImagePreloadPromise = Promise.all(gameImageUrls().map(preloadGameImage));
+    }
+    return gameImagePreloadPromise;
   }
 
   function codexEntry(id) {
@@ -1827,11 +1877,15 @@
     if (screen === 'game') {
       requestPortraitForGame();
       playGameBgm();
+      preloadGameImages();
     } else {
       releasePortraitForGame();
       pauseGameBgm();
     }
-    if (screen === 'codex') renderCodex();
+    if (screen === 'codex') {
+      preloadGameImages();
+      renderCodex();
+    }
   }
 
   let bgmMuted = false;
@@ -5965,6 +6019,7 @@
   initGrid();
   addLog(logT('startInitial', {}, 'Stamina 10. Start in the center and break an adjacent stone to find the toolbox.'));
   updateBgmButton();
+  preloadGameImages();
   render();
   showScreen('menu');
 })();

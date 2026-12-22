@@ -76,7 +76,7 @@
         if (!match) return escapeHtml(part);
         const icon = iconInfo(match[1], match[2]);
         if (!icon) return '';
-        return `<img class="inline-icon inline-icon-${escapeHtml(match[1])}" src="${escapeHtml(assetRoot() + icon.src)}" alt="${escapeHtml(icon.alt)}" loading="lazy">`;
+        return `<img class="inline-icon inline-icon-${escapeHtml(match[1])}" src="${escapeHtml(assetRoot() + icon.src)}" alt="${escapeHtml(icon.alt)}">`;
       })
       .join('');
   }
