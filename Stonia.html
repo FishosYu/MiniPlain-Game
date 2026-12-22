@@ -1426,7 +1426,7 @@
       </h1>
       <div class="game-top-actions">
         <button class="pixel-btn" type="button" id="btn-new-game" data-i18n="game.newGame">New Game</button>
-        <button class="pixel-btn secondary screen-hidden" type="button" id="btn-save-endless">保存进度</button>
+        <button class="pixel-btn secondary screen-hidden" type="button" id="btn-save-endless" data-i18n="game.saveProgress">Save Progress</button>
         <button class="pixel-btn muted bgm-btn" type="button" id="btn-bgm-toggle" aria-label="Toggle music" title="Toggle music"><span class="music-pixel-icon" aria-hidden="true"></span><span>BGM</span></button>
         <button class="pixel-btn secondary" type="button" id="btn-game-codex" data-i18n="common.codex">Codex</button>
         <button class="pixel-btn muted" type="button" id="btn-game-menu" data-i18n="common.mainMenu">Menu</button>
@@ -1456,7 +1456,7 @@
       <div class="stats" id="stats"></div>
       <div id="grid-wrap">
         <div id="grid"></div>
-        <button class="map-center-btn screen-hidden" type="button" id="btn-center-map" title="回到玩家位置" aria-label="回到玩家位置">◎</button>
+        <button class="map-center-btn screen-hidden" type="button" id="btn-center-map" title="Return to player" aria-label="Return to player" data-i18n-title="game.centerMap" data-i18n-aria-label="game.centerMap">◎</button>
       </div>
       <div class="log" id="log"></div>
       <div class="mobile-controls" id="mobile-controls" aria-label="Move controls" data-i18n-aria-label="game.mobileControlsAria">
@@ -1474,8 +1474,8 @@
     <div class="panel">
       <div class="panel-title"><strong data-i18n="game.inventory">Inventory</strong> <span id="inv-cap"></span></div>
       <div class="inventory-tools" id="inventory-tools">
-        <button class="pixel-btn muted" type="button" id="btn-inventory-toggle">折叠</button>
-        <input type="search" id="inventory-search" placeholder="搜索背包物品">
+        <button class="pixel-btn muted" type="button" id="btn-inventory-toggle">Collapse</button>
+        <input type="search" id="inventory-search" placeholder="Search backpack items" data-i18n-placeholder="game.inventorySearchPlaceholder">
       </div>
       <div class="inv-grid" id="inventory"></div>
       <div id="chest-panel" class="hidden">
@@ -2449,11 +2449,11 @@
     if (!isEndlessMode()) return false;
     try {
       localStorage.setItem(ENDLESS_SAVE_KEY, JSON.stringify(endlessSavePayload()));
-      addLog('无尽模式进度已保存到本地。');
+      addLog(logT('endlessSaved', {}, 'Endless mode progress saved locally.'));
       render();
       return true;
     } catch (err) {
-      addLog('保存失败：浏览器本地存储不可用或空间不足。');
+      addLog(logT('endlessSaveFailed', {}, 'Save failed: browser local storage is unavailable or full.'));
       return false;
     }
   }
@@ -2529,7 +2529,7 @@
 
     normalizeLoadedGrid();
     ensureEndlessLoaded();
-    addLog('已读取本地无尽模式存档。');
+    addLog(logT('endlessLoaded', {}, 'Loaded the local endless mode save.'));
     render();
     return true;
   }
@@ -2537,7 +2537,7 @@
   function startSavedEndlessMode() {
     const save = readEndlessSave();
     if (!save || !applyEndlessSave(save)) {
-      showModal('无尽模式存档', '<p>没有找到可用的本地存档。</p>');
+      showModal(t('mode.saveTitle', {}, 'Endless Mode Save'), `<p>${escapeHtml(t('mode.saveMissing', {}, 'No usable local save was found.'))}</p>`);
       return;
     }
     showScreen('game');
@@ -3342,7 +3342,7 @@
         c.ground = 'normal';
         discoverMapEntry('golden');
         addLog(isEndlessMode()
-          ? '发现神秘金色盒子。无尽模式中它还会继续出现。'
+          ? logT('revealGoldenEndless', {}, 'Found a mysterious golden box. It can still appear again in endless mode.')
           : logT('revealGolden', { max: GOLDEN_BOX_MAX }, `Found a golden box. Max ${GOLDEN_BOX_MAX}.`));
         break;
       case 'silver_box':
@@ -4065,10 +4065,10 @@
 
     if (allSubmitted) {
       const finishLabel = isEndlessMode()
-        ? (crystalBlessed ? '已获得祝福' : '获得水晶球的祝福')
+        ? (crystalBlessed ? t('crystal.blessedButton', {}, 'Blessing Received') : t('crystal.blessingButton', {}, 'Receive Crystal Ball Blessing'))
         : t('crystal.winButton', {}, 'Finish');
       if (isEndlessMode() && crystalBlessed) {
-        html += `<p class="hint">水晶球的祝福正在陪你继续探索这片无尽平原。</p>`;
+        html += `<p class="hint">${escapeHtml(t('crystal.blessingHint', {}, 'The crystal ball\'s blessing is with you as you keep exploring this endless plain.'))}</p>`;
         body.innerHTML = html;
       }
       footer.innerHTML = `<div class="modal-btn-row">
@@ -4083,7 +4083,7 @@
         if (isEndlessMode()) {
           crystalBlessed = true;
           player.stamina = STAMINA_MAX;
-          addLog('获得水晶球的祝福：体力恢复，背包上限解除，旅途继续。');
+          addLog(logT('crystalBlessing', {}, 'Received the crystal ball\'s blessing: stamina restored, backpack limit lifted, journey continues.'));
           render();
         } else {
           document.getElementById('victory-modal').classList.add('show');
@@ -4170,7 +4170,7 @@
       forcedPool: false, forcedBush: false,
     });
     initGrid();
-    addLog(isEndlessMode() ? '无尽模式开始：地图会随探索继续延展。' : logT('restart', {}, 'New game started.'));
+    addLog(isEndlessMode() ? logT('endlessStart', {}, 'Endless mode started: the map keeps expanding as you explore.') : logT('restart', {}, 'New game started.'));
     render();
   }
 
@@ -4181,22 +4181,25 @@
 
   function openGameModePrompt() {
     setModalVariant('new-game');
-    setRichText('modal-title', '选择游戏模式');
+    setRichText('modal-title', t('mode.title', {}, 'Choose Game Mode'));
     const save = readEndlessSave();
-    const savedAt = save?.savedAt ? new Date(save.savedAt).toLocaleString() : '';
-    document.getElementById('modal-body').innerHTML = `<p>选择这次进入平原的方式。</p>
+    const savedAt = save?.savedAt ? new Date(save.savedAt).toLocaleString(I18N.locale || undefined) : '';
+    const continueDesc = savedAt
+      ? t('mode.continueDescWithTime', { time: savedAt }, `Load the exploration progress saved on this device: ${savedAt}`)
+      : t('mode.continueDesc', {}, 'Load the exploration progress saved on this device.');
+    document.getElementById('modal-body').innerHTML = `<p>${escapeHtml(t('mode.lead', {}, 'Choose how you want to enter the plain this time.'))}</p>
       <div class="mode-choice-grid">
         <button type="button" class="mode-choice-card" id="btn-mode-classic">
-          <strong>经典游戏</strong>
-          <span>进入原本的 11×11 地图流程，收集书页并完成水晶球结局。</span>
+          <strong>${escapeHtml(t('mode.classicTitle', {}, 'Classic Game'))}</strong>
+          <span>${escapeHtml(t('mode.classicDesc', {}, 'Play the original 11x11 map, collect the lost pages, and complete the crystal ball ending.'))}</span>
         </button>
         <button type="button" class="mode-choice-card" id="btn-mode-endless">
-          <strong>无尽模式</strong>
-          <span>地图按视野预加载并持续扩展，背包无上限，水晶球改为祝福。</span>
+          <strong>${escapeHtml(t('mode.endlessTitle', {}, 'Endless Mode'))}</strong>
+          <span>${escapeHtml(t('mode.endlessDesc', {}, 'The map preloads around your view and keeps expanding. The backpack has no limit, and the crystal ball grants a blessing instead.'))}</span>
         </button>
         ${save ? `<button type="button" class="mode-choice-card" id="btn-mode-endless-continue">
-          <strong>继续无尽存档</strong>
-          <span>读取保存在本地的探索进度${savedAt ? `：${escapeHtml(savedAt)}` : '。'}</span>
+          <strong>${escapeHtml(t('mode.continueTitle', {}, 'Continue Endless Save'))}</strong>
+          <span>${escapeHtml(continueDesc)}</span>
         </button>` : ''}
       </div>`;
     document.getElementById('modal-footer').innerHTML = `<button class="pixel-btn muted" type="button" id="modal-close">${escapeHtml(t('common.close', {}, 'Close'))}</button>`;
@@ -5622,7 +5625,9 @@
     list.classList.toggle('inventory-collapsed', isEndlessMode() && inventoryCollapsed);
     const toggleBtn = document.getElementById('btn-inventory-toggle');
     const searchInput = document.getElementById('inventory-search');
-    if (toggleBtn) toggleBtn.textContent = inventoryCollapsed ? '展开' : '折叠';
+    if (toggleBtn) toggleBtn.textContent = inventoryCollapsed
+      ? t('game.inventoryExpand', {}, 'Expand')
+      : t('game.inventoryCollapse', {}, 'Collapse');
     if (searchInput && document.activeElement !== searchInput) searchInput.value = inventorySearch;
 
     const q = isEndlessMode() ? inventorySearch.trim().toLowerCase() : '';
@@ -5634,7 +5639,12 @@
         return it.id.toLowerCase().includes(q) || name.toLowerCase().includes(q);
       });
     const visiblePages = collectedPages
-      .filter(pi => !submittedPages.includes(pi) && (!q || 'page lost page 书页 遗落'.includes(q)))
+      .filter(pi => {
+        if (submittedPages.includes(pi)) return false;
+        if (!q) return true;
+        const pageName = t('pages.inventoryName', { num: PAGE_NUMS[pi] }, `Page(${PAGE_NUMS[pi]})`).toLowerCase();
+        return pageName.includes(q) || 'page lost page 书页 遗落'.includes(q);
+      })
       .sort((a, b) => a - b);
 
     let html = '';
@@ -5918,8 +5928,21 @@
     updateBgmButton();
     render();
     if (!document.getElementById('codex-screen').classList.contains('screen-hidden')) renderCodex();
-    if (document.getElementById('modal').classList.contains('show') && document.querySelector('#modal .modal')?.classList.contains('adventure-modal')) {
+    if (!document.getElementById('modal').classList.contains('show')) return;
+    if (document.querySelector('#modal .modal')?.classList.contains('adventure-modal')) {
       renderAdventureHandbook();
+      return;
+    }
+    if (document.getElementById('btn-mode-classic')) {
+      openGameModePrompt();
+      return;
+    }
+    if (document.getElementById('btn-new-game-confirm')) {
+      openNewGameConfirm();
+      return;
+    }
+    if (document.getElementById('btn-crystal-map') || document.querySelector('[data-submit-page], [data-view-page]')) {
+      openCrystalBallUI();
     }
   });
 
